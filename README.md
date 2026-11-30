@@ -1,7 +1,10 @@
 # Animal Toothbrush
 
-A one-page web app for getting a toddler to brush: every day it picks an animal, so you can say
-"let's brush our teeth like a lion!".
+A one-page web app (in Hebrew) for getting a toddler to brush: every day it picks an animal, so you can say
+"בוא נצחצח שיניים כמו אריה!" ("let's brush our teeth like a lion!").
+
+The spoken lines use the phone's Hebrew voice (built in on iPhone; on Android it comes from Google's
+text-to-speech, which may need the Hebrew voice downloaded).
 
 ## How it works
 

@@ -1,32 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Brush!">
+<meta name="apple-mobile-web-app-title" content="מצחצחים!">
 <title>Animal Toothbrush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
-/* VOICE occasion: a toddler's bedtime game, bright and bouncy
+/* VOICE occasion: a toddler's bedtime game, bright and bouncy, in Hebrew (RTL)
    IDEA a picture-book "animal of the day" sticker you tap to reveal
    PICTURE one giant round sticker holding today's animal, ringed by the 2-minute brushing timer
    COLOUR the whole ground takes the animal's own colour (lion gold, frog green, pig pink), dark ink, white sticker edge
-   TYPE Fredoka 700 for the shout, Fredoka 500 for the rest
+   TYPE Fredoka 700 (has Hebrew) for the shout, Fredoka 500 for the rest
    LAYOUT one screen, one column: title, sticker, name + action, two big buttons, week strip at the bottom; same order everywhere */
-:root{color-scheme:light dark;--c:#ffc83d;--bg:light-dark(color-mix(in srgb,var(--c) 32%,#fff),color-mix(in srgb,var(--c) 24%,#14100b));--ink:light-dark(#24190d,#fff6e8);--soft:light-dark(color-mix(in srgb,var(--c) 14%,#fff),color-mix(in srgb,var(--c) 12%,#211a12));--edge:light-dark(#fff,#2b2319)}
+:root{color-scheme:light dark;--c:#ffc83d;--bg:light-dark(color-mix(in srgb,var(--c) 32%,#fff),color-mix(in srgb,var(--c) 24%,#14100b));--ink:light-dark(#24190d,#fff6e8);--soft:light-dark(color-mix(in srgb,var(--c) 14%,#fff),color-mix(in srgb,var(--c) 12%,#211a12));--edge:light-dark(#fff,#2b2319);--font:Fredoka,"Varela Round",ui-rounded,Arial,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:500 17px/1.4 Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;transition:background-color .6s;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.4 var(--font);overflow-x:clip;transition:background-color .6s;-webkit-tap-highlight-color:transparent}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .stage{flex:1;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}
 #date{margin:0;font-size:15px;opacity:.75}
-h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.05;letter-spacing:-.02em}
+h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.1}
 .sticker{position:relative;width:min(64vw,36vh,330px);aspect-ratio:1;border-radius:50%;border:clamp(8px,2.4vw,12px) solid var(--edge);background:var(--c);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 55%,#000 45%);cursor:pointer;padding:0;margin:14px 0 18px;container-type:inline-size;transition:background-color .6s,transform .1s;font:inherit;color:#24190d}
 .sticker:active{transform:translateY(4px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000 45%)}
 .sticker:focus-visible,button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
@@ -40,13 +40,14 @@ h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.05;le
 .brushing .track,.brushing .prog{opacity:1}
 #hint{margin:0;font-size:clamp(19px,5vw,24px);font-weight:600;min-height:1.4em}
 #info{display:grid;gap:6px}
-#name{margin:0;font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1;letter-spacing:-.02em}
+#name{margin:0;font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1.05}
 #act{margin:0 auto;max-width:28ch;font-size:clamp(17px,4.4vw,20px)}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
-.btns button{flex:1 1 150px;max-width:260px;min-height:58px;border-radius:999px;font:600 19px/1 Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--ink);padding:0 20px;white-space:nowrap}
+.btns button{flex:1 1 150px;max-width:260px;min-height:58px;border-radius:999px;font:600 19px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--ink);padding:0 20px;white-space:nowrap}
 #say{background:var(--soft);color:var(--ink)}
+#say svg{transform:scaleX(-1)}
 #go{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
-#other{background:none;border:0;color:var(--ink);font:500 16px Fredoka,ui-rounded,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
+#other{background:none;border:0;color:var(--ink);font:500 16px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
 footer{width:100%;max-width:560px;margin-top:10px}
 footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 #week{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:22px}
@@ -59,7 +60,7 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 .jump{animation:jump .5s ease-out}
 .brushing .face{animation:wiggle .45s ease-in-out infinite alternate}
 @keyframes breathe{50%{transform:scale(1.05)}}
-@keyframes pop{0%{transform:scale(.1) rotate(-25deg)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(.1) rotate(25deg)}100%{transform:none}}
 @keyframes jump{40%{transform:translateY(-18%) scale(1.08)}}
 @keyframes wiggle{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -69,8 +70,8 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 <main>
   <div class="stage">
     <p id="date"></p>
-    <h1 id="lead">Who are we today?</h1>
-    <button id="sticker" class="sticker wait" aria-label="Tap to see today's animal">
+    <h1 id="lead">מי אנחנו היום?</h1>
+    <button id="sticker" class="sticker wait" aria-label="לוחצים כדי לגלות את החיה של היום">
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="prog" class="prog" cx="50" cy="50" r="47" pathLength="100"/></svg>
       <span id="face" class="face q">?</span>
     </button>
@@ -78,15 +79,15 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
       <h2 id="name"></h2>
       <p id="act"></p>
     </div>
-    <p id="hint">Tap the circle!</p>
+    <p id="hint">לוחצים על העיגול!</p>
     <div id="btns" class="btns" hidden>
-      <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Say it</button>
-      <button id="go">Brush 2 min</button>
+      <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>להשמיע</button>
+      <button id="go">צחצוח 2 דקות</button>
     </div>
-    <button id="other" hidden>Not this one? Pick another animal</button>
+    <button id="other" hidden>לא בא לך? נבחר חיה אחרת</button>
   </div>
   <footer>
-    <p>This week (a star for each 2-minute brush)</p>
+    <p>השבוע (כוכב על כל צחצוח של 2 דקות)</p>
     <ol id="week"></ol>
   </footer>
 </main>
@@ -94,51 +95,51 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 {
 // [emoji, name, sound, what to do, colour]. Adding or removing animals reshuffles the calendar.
 const A = [
-  ['🦁','Lion','Roar!','Open your mouth super wide and ROAR! Then brush your big lion teeth.','#ffb627'],
-  ['🐯','Tiger','Grrr!','Show me your sharp tiger teeth and growl. Grrr!','#ff8a1f'],
-  ['🐊','Crocodile','Snap snap!','Open your crocodile jaws wide. Snap, snap! So many teeth to brush.','#5cb85c'],
-  ['🦈','Shark','Chomp chomp!','Sharks have lots and lots of teeth. Let\'s brush them all!','#4aa3df'],
-  ['🦖','Dinosaur','Roooar!','Stomp, stomp to the sink like a big T. rex, then show your dino teeth.','#7ac943'],
-  ['🐵','Monkey','Ooh ooh, ah ah!','Make your silliest monkey face. Ooh ooh, ah ah!','#d19a5b'],
-  ['🐘','Elephant','Toot toot!','Lift your trunk and toot! Elephants brush slowly and gently.','#a3b7cc'],
-  ['🐶','Dog','Woof woof!','Woof woof! Show me your happy puppy teeth.','#e3ab6f'],
-  ['🐱','Cat','Meow!','Meow! Little kitty teeth need brushing too.','#f7c548'],
-  ['🐸','Frog','Ribbit!','Ribbit! Open your big frog mouth. Wide, wide, wide!','#6fd36f'],
-  ['🐴','Horse','Neigh!','Gallop to the sink and show your big horse smile. Neigh!','#c8864a'],
-  ['🐮','Cow','Moooo!','Moooo! Chew, chew like a cow, then brush, brush, brush.','#f4a9c4'],
-  ['🐷','Pig','Oink oink!','Oink oink! Let\'s make those piggy teeth sparkle.','#ff9cc0'],
-  ['🐰','Rabbit','Nibble nibble!','Show me your two bunny front teeth. Nibble, nibble!','#d6c4f2'],
-  ['🐭','Mouse','Squeak squeak!','Squeak! Tiny mouse teeth, tiny brushes.','#c4c6d9'],
-  ['🐻','Bear','Ahhhh!','Do a big bear yawn. Ahhh! Now brush your bear teeth.','#b9814f'],
-  ['🐺','Wolf','Awoooo!','Howl at the moon. Awoooo! Then brush your wolf teeth.','#8fa6bf'],
-  ['🦛','Hippo','Ahhhh!','Open the biggest hippo mouth in the whole world!','#b9a3d6'],
-  ['🦒','Giraffe','Stretch!','Stretch up tall like a giraffe and brush your top teeth.','#f5c242'],
-  ['🦍','Gorilla','Ooh ooh!','Beat your chest like a strong gorilla. Strong gorilla teeth!','#9a9aab'],
-  ['🐧','Penguin','Waddle waddle!','Waddle to the sink like a penguin. Waddle, waddle!','#7ec8f0'],
-  ['🦉','Owl','Hoo hoo!','Make big owl eyes while you brush. Hoo, hoo!','#c99f63'],
-  ['🐍','Snake','Ssssss!','Hiss like a snake while you brush. Ssssss!','#9bd34c'],
-  ['🦆','Duck','Quack quack!','Quack quack! Waddle like a duck to the sink.','#ffd43b'],
-  ['🐔','Chicken','Bawk bawk!','Flap your chicken wings. Bawk, bawk!','#ff7563'],
-  ['🐑','Sheep','Baaaa!','Baaaa! Fluffy sheep have nice clean teeth.','#e4dcc8'],
-  ['🦊','Fox','Shhhh!','Tiptoe to the sink like a quiet fox. Shhhh!','#ff7a2f'],
-  ['🐼','Panda','Munch munch!','Munch, munch on bamboo, then brush your panda teeth.','#9fe29a'],
-  ['🦓','Zebra','Clip clop!','Gallop to the sink like a zebra. Clip, clop!','#cdd7dc'],
-  ['🦫','Beaver','Chomp chomp!','Show me your big beaver teeth. Chomp, chomp!','#b07a52'],
-  ['🐳','Whale','Splash!','Open wide like a giant whale. Splash, splash!','#3fa9f5'],
-  ['🐨','Koala','Yaaawn!','Do a sleepy koala yawn. Ahhh!','#a9bcab'],
-  ['🐙','Octopus','Wiggle wiggle!','Wiggle your arms like an octopus while you brush.','#ff7aa8'],
-  ['🐝','Bee','Bzzzz!','Buzz like a bee while you brush. Bzzzzz!','#ffcc00'],
-  ['🦜','Parrot','Squawk!','Squawk! Say "brush, brush" like a parrot.','#3ddc84'],
-  ['🐢','Turtle','Slowly, slowly!','Slow and gentle, like a turtle. Brush, brush.','#5fc28a'],
-  ['🦘','Kangaroo','Boing boing!','Hop, hop, hop to the sink like a kangaroo!','#e3a066'],
-  ['🐫','Camel','Hrrrumph!','Make a big camel smile and show me your camel teeth.','#e8c07a'],
+  ["🦁","אריה","ראאאר!","תפתח את הפה הכי גדול שיש ותשאג! ואז נצחצח את שיני האריה הגדולות.","#ffb627"],
+  ["🐯","נמר","גררר!","תראה לי את שיני הנמר החדות ותנהם. גררר!","#ff8a1f"],
+  ["🐊","תנין","הם!","תפתח לסתות של תנין, גדול גדול! הם! יש המון שיניים לצחצח.","#5cb85c"],
+  ["🦈","כריש","הם הם!","לכריש יש המון המון שיניים. בוא נצחצח את כולן!","#4aa3df"],
+  ["🦖","דינוזאור","רואר!","תרקע ברגליים כמו דינוזאור ענק, ותראה לי שיני דינוזאור.","#7ac943"],
+  ["🐵","קוף","או או, אה אה!","תעשה את פרצוף הקוף הכי מצחיק שלך. או או, אה אה!","#d19a5b"],
+  ["🐘","פיל","טרררו!","תרים את החדק ותעשה טרררו! פילים מצחצחים לאט ובעדינות.","#a3b7cc"],
+  ["🐶","כלב","הב הב!","הב הב! תראה לי שיני כלבלב שמחות.","#e3ab6f"],
+  ["🐱","חתול","מיאו!","מיאו! גם לחתלתול יש שיניים קטנות לצחצח.","#f7c548"],
+  ["🐸","צפרדע","קוואק קוואק!","קוואק! תפתח פה גדול של צפרדע. גדול, גדול, גדול!","#6fd36f"],
+  ["🐴","סוס","איהיהי!","תדהר לכיור ותראה לי חיוך גדול של סוס!","#c8864a"],
+  ["🐮","פרה","מוווו!","מוווו! תלעס כמו פרה, ואז מצחצחים, מצחצחים.","#f4a9c4"],
+  ["🐷","חזיר","אוינק אוינק!","אוינק אוינק! בוא נבריק את שיני החזרזיר.","#ff9cc0"],
+  ["🐰","ארנב","נשנוש נשנוש!","תראה לי את שתי שיני הארנב הקדמיות. נשנוש, נשנוש!","#d6c4f2"],
+  ["🐭","עכבר","ציף ציף!","ציף ציף! שיניים קטנטנות של עכבר.","#c4c6d9"],
+  ["🐻","דוב","הממממ!","דובים אוהבים דבש! תגיד הממממ, ואז נצחצח את הדבש מהשיניים.","#b9814f"],
+  ["🐺","זאב","אוווווו!","תיילל לירח. אוווווו! ואז נצחצח שיני זאב.","#8fa6bf"],
+  ["🦛","היפופוטם","אהההה!","תפתח את פה ההיפופוטם הכי גדול בעולם!","#b9a3d6"],
+  ["🦒","ג'ירפה","למעלה!","תתמתח גבוה גבוה כמו ג'ירפה, ונצחצח את השיניים למעלה.","#f5c242"],
+  ["🦍","גורילה","או או!","תתופף על החזה כמו גורילה חזקה. שיניים חזקות!","#9a9aab"],
+  ["🐧","פינגווין","דידוי דידוי!","תדדה לכיור כמו פינגווין. דידוי, דידוי!","#7ec8f0"],
+  ["🦉","ינשוף","הו הו!","תעשה עיניים גדולות של ינשוף בזמן שמצחצחים. הו הו!","#c99f63"],
+  ["🐍","נחש","סססססס!","תעשה ססס כמו נחש בזמן שמצחצחים. סססססס!","#9bd34c"],
+  ["🦆","ברווז","גע גע!","גע גע! תלך לכיור כמו ברווז.","#ffd43b"],
+  ["🐓","תרנגול","קוקוריקו!","קוקוריקו! תנפנף בכנפיים כמו תרנגול, ובוא לצחצח.","#ff7563"],
+  ["🐑","כבשה","מההההה!","מההה! לכבשה הרכה יש שיניים נקיות.","#e4dcc8"],
+  ["🦊","שועל","שששש!","תתגנב לכיור בשקט כמו שועל. שששש!","#ff7a2f"],
+  ["🐼","פנדה","אמ אמ!","תאכל במבוק, אמ אמ, ואז נצחצח שיני פנדה.","#9fe29a"],
+  ["🦓","זברה","טק טק טק!","תדהר לכיור כמו זברה. טק, טק, טק!","#cdd7dc"],
+  ["🦫","בונה","כרסום כרסום!","תראה לי שיניים גדולות של בונה. כרסום, כרסום!","#b07a52"],
+  ["🐳","לווייתן","שפריץ!","תפתח גדול כמו לווייתן ענק. שפריץ, שפריץ!","#3fa9f5"],
+  ["🐨","קואלה","אהההה!","תעשה פיהוק ישנוני של קואלה. אהההה!","#a9bcab"],
+  ["🐙","תמנון","שמונה ידיים!","תנפנף בידיים כמו תמנון בזמן שמצחצחים.","#ff7aa8"],
+  ["🐝","דבורה","בזזזז!","תזמזם כמו דבורה בזמן שמצחצחים. בזזזז!","#ffcc00"],
+  ["🦜","תוכי","מצחצחים!","תגיד מצחצחים, מצחצחים, כמו תוכי!","#3ddc84"],
+  ["🐢","צב","לאט לאט!","לאט ובעדינות, כמו צב. מצחצחים, מצחצחים.","#5fc28a"],
+  ["🦘","קנגורו","הופ הופ!","הופ, הופ, הופ! תקפוץ לכיור כמו קנגורו!","#e3a066"],
+  ["🐫","גמל","הומף!","תעשה חיוך גדול של גמל ותראה לי שיני גמל.","#e8c07a"],
 ].map(([e, n, s, t, c]) => ({ e, n, s, t, c }));
 
 const DUR = 120; // seconds of brushing
-const CUES = [[0, 'Top teeth first!'], [30, 'Now the bottom teeth!'], [60, 'Front teeth. Big smile!'], [90, 'Almost done! Back teeth!']];
+const CUES = [[0, 'קודם השיניים למעלה!'], [30, 'עכשיו השיניים למטה!'], [60, 'השיניים מקדימה. חיוך גדול!'], [90, 'כמעט סיימנו! השיניים מאחורה!']];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-let day = 0, cur = null, timer = 0, t0 = 0, next = 0, lock = null;
+let day = 0, cur = null, timer = 0, t0 = 0, next = 0, lock = null, voice = null;
 
 // Same animal all day on every device; each cycle visits every animal once before any repeats.
 const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -146,9 +147,10 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 const perm = c => { const r = rng(c * 9973 + 17), o = A.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 const pick = n => { const N = A.length, c = Math.floor(n / N), o = perm(c); if (o[0] === perm(c - 1)[N - 1]) [o[0], o[1]] = [o[1], o[0]]; return A[o[n % N]]; };
 
-const like = a => `like ${/^[aeiou]/i.test(a.n) ? 'an' : 'a'}`;
-const intro = a => `Let's brush our teeth ${like(a)} ${a.n.toLowerCase()}! ${a.t}`;
-function speak(s) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'en-US'; u.rate = .9; u.pitch = 1.25; speechSynthesis.speak(u); } catch (e) {} }
+const intro = a => `בוא נצחצח שיניים כמו ${a.n}! ${a.t}`;
+const findVoice = () => { try { voice = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} };
+try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+function speak(s) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
 function bump(cls) { const f = $('face'); f.classList.remove('pop', 'jump'); void f.offsetWidth; f.classList.add(cls); }
 function stars() { try { return JSON.parse(localStorage.getItem('brushStars')) || {}; } catch (e) { return {}; } }
 function addStar() { const s = stars(); s[day] = (s[day] || 0) + 1; try { localStorage.setItem('brushStars', JSON.stringify(s)); } catch (e) {} }
@@ -157,8 +159,8 @@ function week() {
   const s = stars(), out = [];
   for (let i = 6; i >= 0; i--) {
     const n = day - i, a = i ? pick(n) : cur;
-    const wd = new Date(n * 864e5).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
-    out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : 'Today'}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
+    const wd = new Date(n * 864e5).toLocaleDateString('he-IL', { weekday: 'narrow', timeZone: 'UTC' });
+    out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : 'היום'}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
   }
   $('week').innerHTML = out.join('');
 }
@@ -167,10 +169,10 @@ function show(a) {
   cur = a;
   root.style.setProperty('--c', a.c);
   $('sticker').classList.remove('wait');
-  $('sticker').setAttribute('aria-label', `${a.n}. Tap to hear it.`);
+  $('sticker').setAttribute('aria-label', `${a.n}. לוחצים כדי לשמוע.`);
   $('face').classList.remove('q');
   $('face').textContent = a.e;
-  $('lead').textContent = `Let's brush ${like(a)}`;
+  $('lead').textContent = 'בוא נצחצח כמו';
   $('name').textContent = a.n + '!';
   $('act').textContent = a.t;
   $('info').hidden = $('btns').hidden = $('other').hidden = false;
@@ -185,13 +187,13 @@ function init() {
   day = dayNum(now); cur = null;
   root.style.setProperty('--c', '#ffc83d');
   $('sticker').classList.add('wait');
-  $('sticker').setAttribute('aria-label', "Tap to see today's animal");
+  $('sticker').setAttribute('aria-label', 'לוחצים כדי לגלות את החיה של היום');
   $('face').classList.add('q');
   $('face').textContent = '?';
-  $('lead').textContent = 'Who are we today?';
+  $('lead').textContent = 'מי אנחנו היום?';
   $('info').hidden = $('btns').hidden = $('other').hidden = true;
-  $('hint').textContent = 'Tap the circle!';
-  $('date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hint').textContent = 'לוחצים על העיגול!';
+  $('date').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
   week();
 }
 
@@ -200,12 +202,12 @@ function tick() {
   if (next < CUES.length && e >= CUES[next][0]) {
     const m = CUES[next][1];
     $('hint').textContent = m;
-    speak(next ? m : `Brush, brush, ${like(cur)} ${cur.n.toLowerCase()}! ${m}`);
+    speak(next ? m : `מצחצחים כמו ${cur.n}! ${m}`);
     next++;
   }
   $('prog').style.strokeDashoffset = 100 - Math.min(100, e / DUR * 100);
   const left = Math.max(0, Math.ceil(DUR - e));
-  $('go').textContent = `Stop  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('go').textContent = `עצור  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   if (e >= DUR) stop(true);
 }
 
@@ -224,11 +226,11 @@ function stop(done) {
   try { lock && lock.release(); } catch (e) {}
   lock = null;
   $('prog').style.strokeDashoffset = 100;
-  $('go').textContent = 'Brush 2 min';
+  $('go').textContent = 'צחצוח 2 דקות';
   $('other').hidden = false;
   if (done) {
     addStar(); week(); bump('jump');
-    const m = `Great job! You brushed ${like(cur)} ${cur.n.toLowerCase()}!`;
+    const m = `כל הכבוד! צחצחת כמו ${cur.n}!`;
     $('hint').textContent = m + ' ★';
     speak(m);
   } else $('hint').textContent = '';
