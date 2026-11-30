@@ -66,12 +66,18 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 .mug .hd{fill:var(--h)}
 .mug .dk{fill:color-mix(in srgb,var(--h) 60%,#000)}
 .ol *{fill:var(--edge)!important;stroke:var(--edge)!important;stroke-width:15!important}
-.mouth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.07);transition:transform .5s cubic-bezier(.3,1.5,.6,1)}
-.open .mouth{transform:none}
+.mouth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.07);transition:transform .5s cubic-bezier(.3,1.5,.6,1),opacity .2s}
+.open[data-z$=o] .mouth{transform:none}
+.open[data-z$=s] .mouth{opacity:0}
+.grin{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.4);transition:transform .35s cubic-bezier(.3,1.5,.6,1),opacity .2s}
+.open[data-z$=s] .grin{opacity:1;transform:none}
 .t{fill:#fff;stroke:#d8cdbf;stroke-width:1.5}
-.open[data-z=top] .up,.open[data-z=bottom] .lo,.open[data-z=front] .fr,.open[data-z=back] .bk{fill:#ffe45c;stroke:#e0a800;animation:glint .5s ease-in-out infinite alternate}
+.open[data-z^=up] .up,.open[data-z^=lo] .lo{fill:#ffe45c;stroke:#e0a800;animation:glint .5s ease-in-out infinite alternate}
 .arw{opacity:0;transition:opacity .2s}
-.open[data-z=top] .a-top,.open[data-z=bottom] .a-bottom,.open[data-z=front] .a-front,.open[data-z=back] .a-back{opacity:1;transition-delay:.4s}
+.open[data-z=up-o] .a-up-o,.open[data-z=lo-o] .a-lo-o,.open[data-z=up-s] .a-up-s,.open[data-z=lo-s] .a-lo-s{opacity:1;transition-delay:.4s}
+#next{background:var(--ink);color:var(--bg)}
+.brushing #go{background:var(--soft);color:var(--ink)}
+[hidden]{display:none!important}
 .arw path{fill:#fff;stroke:#24190d;stroke-width:4.5;stroke-linejoin:round}
 .bob{animation:bob .45s ease-in-out infinite alternate}
 @keyframes turnOut{0%{opacity:1;transform:none}100%{opacity:1;transform:rotateY(90deg)}}
@@ -102,6 +108,7 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
     <div id="btns" class="btns" hidden>
       <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>להשמיע</button>
       <button id="go">צחצוח 2 דקות</button>
+      <button id="next" hidden>הבא<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <button id="other" hidden>לא בא לך? נבחר חיה אחרת</button>
   </div>
@@ -157,11 +164,12 @@ const A = [
   ["🐫","גמל","הומף!","תעשה חיוך גדול של גמל ותראה לי שיני גמל.","#e8c07a","side dots;#e8c07a;#f6e3c0"],
 ].map(([e, n, s, t, c, k]) => ({ e, n, s, t, c, k }));
 
-const DUR = 120; // seconds of brushing
-const CUES = [[0, 'top', 'קודם השיניים למעלה!'], [30, 'bottom', 'עכשיו השיניים למטה!'], [60, 'front', 'השיניים מקדימה. חיוך גדול!'], [90, 'back', 'כמעט סיימנו! השיניים מאחורה!']];
+// Four stages: [up|lo]-[o]pen / [s]hut. Each runs STEP seconds; the "next" button skips ahead.
+const STEP = 30;
+const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-let day = 0, cur = null, timer = 0, t0 = 0, next = 0, lock = null, voice = null, openT = 0;
+let day = 0, cur = null, timer = 0, st = 0, s0 = 0, lock = null, voice = null, openT = 0;
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
 // opens, teeth that light up for the current zone, and arrows pointing at them. Built from the look tokens.
@@ -217,20 +225,23 @@ function mugSVG(a) {
   if (has('pig')) face += `<ellipse cx="100" cy="94" rx="22" ry="15" fill="#ff7aa5" stroke="${INK}" stroke-width="3"/><ellipse cx="93" cy="94" rx="3.5" ry="5" fill="${INK}"/><ellipse cx="107" cy="94" rx="3.5" ry="5" fill="${INK}"/>`;
   if (has('beak')) face += `<path d="M80,84 Q100,78 120,84 L100,106Z" fill="#ffa31a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
   if (has('whisk')) face += mir(`<path d="M46,122 L10,114 M46,130 L8,134" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`);
-  // Teeth: 6 on top, 6 below. Classes mark the zones: up / lo, fr (front two), bk (back ones).
+  // Teeth: a row of 6 on top (class up) and 6 below (class lo), drawn for the open mouth and again for the
+  // closed grin. `base` is where a row is rooted: top edge for upper teeth, bottom edge for lower teeth.
   const sharp = has('sharp'), buck = has('buck');
-  let teeth = '';
-  for (let i = 0; i < 6; i++) for (const up of [1, 0]) {
-    const x = 46 + i * 18, fr = i === 2 || i === 3, bk = i === 0 || i === 5;
-    const h = up ? (fr ? (buck ? 34 : 24) : bk ? 19 : 22) : (fr ? 20 : 18), y = up ? 104 : 178 - h;
-    const cls = `t ${up ? 'up' : 'lo'}${fr ? ' fr' : ''}${bk ? ' bk' : ''}`;
-    teeth += sharp ? `<path class="${cls}" d="M${x},${up ? y : y + h} h16 l-8,${up ? h : -h}z"/>` : `<rect class="${cls}" x="${x}" y="${y}" width="16" height="${h}" rx="5"/>`;
-  }
-  const lips = '<rect x="45" y="110" width="110" height="62" rx="28"';
-  return `<svg viewBox="-40 -40 280 280" style="--h:${H}"><defs><clipPath id="mc">${lips}/></clipPath><clipPath id="hc"><circle cx="100" cy="100" r="100"/></clipPath></defs>`
+  const row = (up, base, h, front) => {
+    let s = '';
+    for (let i = 0; i < 6; i++) {
+      const x = 46 + i * 18, hh = h + (i === 2 || i === 3 ? front : 0), cls = `t ${up ? 'up' : 'lo'}`;
+      s += sharp ? `<path class="${cls}" d="M${x},${base} h16 l-8,${up ? hh : -hh}z"/>` : `<rect class="${cls}" x="${x}" y="${up ? base : base - hh}" width="16" height="${hh}" rx="5"/>`;
+    }
+    return s;
+  };
+  const lips = '<rect x="45" y="110" width="110" height="62" rx="28"', grin = '<rect x="40" y="120" width="120" height="40" rx="16"';
+  return `<svg viewBox="-40 -40 280 280" style="--h:${H}"><defs><clipPath id="mc">${lips}/></clipPath><clipPath id="gc">${grin}/></clipPath><clipPath id="hc"><circle cx="100" cy="100" r="100"/></clipPath></defs>`
     + `<g class="ol">${sil}</g>${sil}${face}`
-    + `<g class="mouth">${lips} fill="#5b1a2a"/><g clip-path="url(#mc)"><ellipse cx="100" cy="178" rx="36" ry="20" fill="#ff8299"/>${teeth}</g>${lips} fill="none" stroke="${INK}" stroke-width="3.5"/></g>`
-    + ARROW('a-top', 130, 116, 60) + ARROW('a-bottom', 130, 166, 120) + ARROW('a-front', 100, 108, 0) + ARROW('a-back', 42, 141, -90) + ARROW('a-back', 158, 141, 90) + '</svg>';
+    + `<g class="mouth">${lips} fill="#5b1a2a"/><g clip-path="url(#mc)"><ellipse cx="100" cy="178" rx="36" ry="20" fill="#ff8299"/>${row(1, 104, 22, buck ? 12 : 2)}${row(0, 178, 18, 2)}</g>${lips} fill="none" stroke="${INK}" stroke-width="3.5"/></g>`
+    + `<g class="grin">${grin} fill="#5b1a2a"/><g clip-path="url(#gc)">${row(0, 166, 26, 0)}${row(1, 114, 26, buck ? 10 : 0)}</g>${grin} fill="none" stroke="${INK}" stroke-width="3.5"/></g>`
+    + ARROW('a-up-o', 130, 116, 60) + ARROW('a-lo-o', 130, 166, 120) + ARROW('a-up-s', 134, 126, 60) + ARROW('a-lo-s', 134, 156, 120) + '</svg>';
 }
 
 // Same animal all day on every device; each cycle visits every animal once before any repeats.
@@ -290,27 +301,32 @@ function init() {
   week();
 }
 
+function stage(i) {
+  st = i; s0 = Date.now();
+  const [z, m] = STAGES[i];
+  $('mug').dataset.z = z;
+  $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
+  speak(i ? m : `מצחצחים כמו ${cur.n}! ${m}`);
+}
+
+// Next stage, or finish after the last one. Used by the timer and by the "next" button.
+function advance() { if (st < STAGES.length - 1) { stage(st + 1); tick(); } else stop(true); }
+
 function tick() {
-  const e = (Date.now() - t0) / 1000;
-  if (next < CUES.length && e >= CUES[next][0]) {
-    const [, z, m] = CUES[next];
-    $('mug').dataset.z = z;
-    $('hint').textContent = m;
-    speak(next ? m : `מצחצחים כמו ${cur.n}! ${m}`);
-    next++;
-  }
-  $('prog').style.strokeDashoffset = 100 - Math.min(100, e / DUR * 100);
-  const left = Math.max(0, Math.ceil(DUR - e));
+  const e = (Date.now() - s0) / 1000;
+  if (e >= STEP) return advance();
+  $('prog').style.strokeDashoffset = 100 - (st + e / STEP) / STAGES.length * 100;
+  const left = Math.max(0, Math.ceil((STAGES.length - st) * STEP - e));
   $('go').textContent = `עצור  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  if (e >= DUR) stop(true);
 }
 
 function start() {
-  t0 = Date.now(); next = 0;
   document.body.classList.add('brushing');
   $('sticker').classList.add('turn'); // turn to face you...
   openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
-  $('other').hidden = true;
+  $('other').hidden = $('say').hidden = true;
+  $('next').hidden = false;
+  stage(0);
   tick();
   timer = setInterval(tick, 250);
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) {}
@@ -325,7 +341,8 @@ function stop(done) {
   lock = null;
   $('prog').style.strokeDashoffset = 100;
   $('go').textContent = 'צחצוח 2 דקות';
-  $('other').hidden = false;
+  $('other').hidden = $('say').hidden = false;
+  $('next').hidden = true;
   if (done) {
     addStar(); week(); bump('jump');
     const m = `כל הכבוד! צחצחת כמו ${cur.n}!`;
@@ -337,6 +354,7 @@ function stop(done) {
 $('sticker').addEventListener('click', () => { if (!cur) show(pick(day)); else { bump('jump'); speak(cur.s); } });
 $('say').addEventListener('click', () => speak(intro(cur)));
 $('go').addEventListener('click', () => timer ? stop(false) : start());
+$('next').addEventListener('click', () => { if (timer) advance(); });
 $('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
 // Left open overnight? Start fresh with the new day's animal.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !timer && dayNum(new Date()) !== day) init(); });
