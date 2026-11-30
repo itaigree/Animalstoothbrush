@@ -10,7 +10,7 @@ text-to-speech, which may need the Hebrew voice downloaded).
 
 - **Tap the "?" circle** to reveal today's animal. The phone reads it out loud ("Let's brush our teeth like a lion! Open your mouth super wide and ROAR!").
 - **Tap the animal again** and it makes its sound.
-- **Brush 2 min** starts a 2-minute timer with a ring around the animal and spoken cues every 30 seconds (top, bottom, front, back teeth). The screen stays on while it runs. Finishing earns a star.
+- **Brush 2 min** starts a 2-minute timer. The animal turns to face you (a drawn face, not the emoji), opens its mouth wide, and arrows point at the teeth to brush now while those teeth light up: top, bottom, front, then back, 30 seconds each, with spoken cues. A ring around it fills up as time passes. The screen stays on while it runs. Finishing earns a star.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land.
 
