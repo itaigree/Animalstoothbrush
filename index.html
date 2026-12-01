@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מצחצחים!">
+<title>Animal Toothbrush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* VOICE occasion: a toddler's bedtime game, bright and bouncy, in Hebrew (RTL)
+   IDEA a picture-book "animal of the day" sticker you tap to reveal
+   PICTURE one giant round sticker holding today's animal, ringed by the 2-minute brushing timer
+   COLOUR the whole ground takes the animal's own colour (lion gold, frog green, pig pink), dark ink, white sticker edge
+   TYPE Fredoka 700 (has Hebrew) for the shout, Fredoka 500 for the rest
+   LAYOUT one screen, one column: title, sticker, name + action, two big buttons, week strip at the bottom; same order everywhere */
+:root{color-scheme:light dark;--c:#ffc83d;--bg:light-dark(color-mix(in srgb,var(--c) 32%,#fff),color-mix(in srgb,var(--c) 24%,#14100b));--ink:light-dark(#24190d,#fff6e8);--soft:light-dark(color-mix(in srgb,var(--c) 14%,#fff),color-mix(in srgb,var(--c) 12%,#211a12));--edge:light-dark(#fff,#2b2319);--font:Fredoka,"Varela Round",ui-rounded,Arial,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.4 var(--font);overflow-x:clip;transition:background-color .6s;-webkit-tap-highlight-color:transparent}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.stage{flex:1;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}
+#date{margin:0;font-size:15px;opacity:.75}
+h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.1}
+.sticker{position:relative;width:min(64vw,36vh,330px);aspect-ratio:1;border-radius:50%;border:clamp(8px,2.4vw,12px) solid var(--edge);background:var(--c);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 55%,#000 45%);cursor:pointer;padding:0;margin:14px 0 18px;container-type:inline-size;transition:background-color .6s,transform .1s;font:inherit;color:#24190d}
+.sticker:active{transform:translateY(4px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000 45%)}
+.sticker:focus-visible,button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.wait{animation:breathe 1.8s ease-in-out infinite}
+.face{display:block;font-size:58cqi;line-height:1;user-select:none}
+.face.q{font-weight:700;font-size:62cqi}
+.ring{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.ring circle{fill:none;stroke-width:4.5}
+.track{stroke:color-mix(in srgb,var(--ink) 12%,transparent);opacity:0}
+.prog{stroke:var(--ink);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .3s linear}
+.brushing .track,.brushing .prog{opacity:1}
+#hint{margin:0;font-size:clamp(19px,5vw,24px);font-weight:600;min-height:1.4em}
+#info{display:grid;gap:6px}
+#name{margin:0;font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1.05}
+#act{margin:0 auto;max-width:28ch;font-size:clamp(17px,4.4vw,20px)}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.btns button{flex:1 1 150px;max-width:260px;min-height:58px;border-radius:999px;font:600 19px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--ink);padding:0 20px;white-space:nowrap}
+#say{background:var(--soft);color:var(--ink)}
+#say svg{transform:scaleX(-1)}
+#go{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
+#other{background:none;border:0;color:var(--ink);font:500 16px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
+footer{width:100%;max-width:560px;margin-top:10px}
+footer p{margin:0 0 6px;font-size:14px;opacity:.75}
+#week{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:22px}
+#week li{display:grid;justify-items:center;gap:1px;padding:4px 0;border-radius:14px}
+#week li.today{background:var(--edge)}
+#week b{font-size:13px;font-weight:600;opacity:.8}
+#week span{font-size:clamp(22px,6vw,30px);line-height:1.15}
+#week i{font-style:normal;font-size:13px;color:light-dark(#c47b00,#ffc83d);height:1.1em;letter-spacing:-1px}
+.pop{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+.jump{animation:jump .5s ease-out}
+.sticker{perspective:800px}
+.mug{position:absolute;display:block;left:-20%;top:-20%;width:140%;height:140%;pointer-events:none;opacity:0}
+.mug svg{display:block;width:100%;height:100%;overflow:visible}
+.turn .mug{opacity:1;animation:turnIn .45s .28s both}
+.turn .face{opacity:0;animation:turnOut .3s ease-in}
+.mug .hd{fill:var(--h)}
+.mug .dk{fill:color-mix(in srgb,var(--h) 60%,#000)}
+.ol *{fill:var(--edge)!important;stroke:var(--edge)!important;stroke-width:15!important}
+.mouth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.07);transition:transform .5s cubic-bezier(.3,1.5,.6,1),opacity .2s}
+.open[data-z$=o] .mouth{transform:none}
+.open[data-z$=s] .mouth{opacity:0}
+.grin{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.4);transition:transform .35s cubic-bezier(.3,1.5,.6,1),opacity .2s}
+.open[data-z$=s] .grin{opacity:1;transform:none}
+.t{fill:#fff;stroke:#d8cdbf;stroke-width:1.5}
+.open[data-z^=up] .up,.open[data-z^=lo] .lo{fill:#ffe45c;stroke:#e0a800;animation:glint .5s ease-in-out infinite alternate}
+.arw{opacity:0;transition:opacity .2s}
+.open[data-z=up-o] .a-up-o,.open[data-z=lo-o] .a-lo-o,.open[data-z=up-s] .a-up-s,.open[data-z=lo-s] .a-lo-s{opacity:1;transition-delay:.4s}
+#next{background:var(--ink);color:var(--bg)}
+.brushing #go{background:var(--soft);color:var(--ink)}
+[hidden]{display:none!important}
+.arw path{fill:#fff;stroke:#24190d;stroke-width:4.5;stroke-linejoin:round}
+.bob{animation:bob .45s ease-in-out infinite alternate}
+@keyframes turnOut{0%{opacity:1;transform:none}100%{opacity:1;transform:rotateY(90deg)}}
+@keyframes turnIn{0%{transform:rotateY(-90deg)}100%{transform:none}}
+@keyframes glint{0%{fill:#fff}}
+@keyframes bob{0%{transform:translateY(-12px)}}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@keyframes pop{0%{transform:scale(.1) rotate(25deg)}100%{transform:none}}
+@keyframes jump{40%{transform:translateY(-18%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <p id="date"></p>
+    <h1 id="lead">מי אנחנו היום?</h1>
+    <button id="sticker" class="sticker wait" aria-label="לוחצים כדי לגלות את החיה של היום">
+      <span id="mug" class="mug" aria-hidden="true"></span>
+      <span id="face" class="face q">?</span>
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="prog" class="prog" cx="50" cy="50" r="47" pathLength="100"/></svg>
+    </button>
+    <div id="info" hidden>
+      <h2 id="name"></h2>
+      <p id="act"></p>
+    </div>
+    <p id="hint">לוחצים על העיגול!</p>
+    <div id="btns" class="btns" hidden>
+      <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>להשמיע</button>
+      <button id="go">צחצוח 2 דקות</button>
+      <button id="next" hidden>הבא<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button id="other" hidden>לא בא לך? נבחר חיה אחרת</button>
+  </div>
+  <footer>
+    <p>השבוע (כוכב על כל צחצוח של 2 דקות)</p>
+    <ol id="week"></ol>
+  </footer>
+</main>
+<script>
+{
+// [emoji, name, sound, what to do, colour, look]. Adding or removing animals reshuffles the calendar.
+// look = "drawing tokens;head colour;muzzle colour". Tokens: ears (round biground smallround pointy long horse side cow big bump floppy),
+// extras (mane wool horns ossi comb spikes fin spout antennae spots inkspots stripes bands face patches trunk bigeyes inkears whisk),
+// nose (nose dots pig beak), teeth (sharp buck).
+const A = [
+  ["🦁","אריה","ראאאר!","תפתח את הפה הכי גדול שיש ותשאג! ואז נצחצח את שיני האריה הגדולות.","#ffb627","round mane nose whisk sharp;#ffb627;#ffe7b0"],
+  ["🐯","נמר","גררר!","תראה לי את שיני הנמר החדות ותנהם. גררר!","#ff8a1f","round stripes nose whisk sharp;#ff8a1f;#fff3e0"],
+  ["🐊","תנין","הם!","תפתח לסתות של תנין, גדול גדול! הם! יש המון שיניים לצחצח.","#5cb85c","bump dots sharp spots;#4caf50;#a8e29a"],
+  ["🦈","כריש","הם הם!","לכריש יש המון המון שיניים. בוא נצחצח את כולן!","#4aa3df","fin dots sharp;#8fb3cc;#f4f7fa"],
+  ["🦖","דינוזאור","רואר!","תרקע ברגליים כמו דינוזאור ענק, ותראה לי שיני דינוזאור.","#7ac943","spikes dots sharp spots;#7ac943;#c9ef9e"],
+  ["🐵","קוף","או או, אה אה!","תעשה את פרצוף הקוף הכי מצחיק שלך. או או, אה אה!","#d19a5b","side face nose;#8b5a2b;#f2c9a0"],
+  ["🐘","פיל","טרררו!","תרים את החדק ותעשה טרררו! פילים מצחצחים לאט ובעדינות.","#a3b7cc","big trunk;#9fb3c8;#c9d6e3"],
+  ["🐶","כלב","הב הב!","הב הב! תראה לי שיני כלבלב שמחות.","#e3ab6f","floppy nose;#e3ab6f;#fff1dc"],
+  ["🐱","חתול","מיאו!","מיאו! גם לחתלתול יש שיניים קטנות לצחצח.","#f7c548","pointy nose whisk;#f5a742;#fff3e0"],
+  ["🐸","צפרדע","קוואק קוואק!","קוואק! תפתח פה גדול של צפרדע. גדול, גדול, גדול!","#6fd36f","bump dots;#5ccf5c;#d8f5c4"],
+  ["🐴","סוס","איהיהי!","תדהר לכיור ותראה לי חיוך גדול של סוס!","#c8864a","horse dots;#c8864a;#e9c39b"],
+  ["🐮","פרה","מוווו!","מוווו! תלעס כמו פרה, ואז מצחצחים, מצחצחים.","#f4a9c4","cow horns inkspots dots;#ffffff;#f6b3c8"],
+  ["🐷","חזיר","אוינק אוינק!","אוינק אוינק! בוא נבריק את שיני החזרזיר.","#ff9cc0","pointy pig;#ff9cc0;#ffc4da"],
+  ["🐰","ארנב","נשנוש נשנוש!","תראה לי את שתי שיני הארנב הקדמיות. נשנוש, נשנוש!","#d6c4f2","long nose whisk buck;#f4f0fa;#ffffff"],
+  ["🐭","עכבר","ציף ציף!","ציף ציף! שיניים קטנטנות של עכבר.","#c4c6d9","biground nose whisk buck;#b9bccf;#e9eaf2"],
+  ["🐻","דוב","הממממ!","דובים אוהבים דבש! תגיד הממממ, ואז נצחצח את הדבש מהשיניים.","#b9814f","round nose;#9b6a3f;#e3c39d"],
+  ["🐺","זאב","אוווווו!","תיילל לירח. אוווווו! ואז נצחצח שיני זאב.","#8fa6bf","pointy nose sharp;#8fa6bf;#eef2f6"],
+  ["🦛","היפופוטם","אהההה!","תפתח את פה ההיפופוטם הכי גדול בעולם!","#b9a3d6","smallround dots;#b39ad3;#d8c8ec"],
+  ["🦒","ג'ירפה","למעלה!","תתמתח גבוה גבוה כמו ג'ירפה, ונצחצח את השיניים למעלה.","#f5c242","horse ossi spots dots;#f5c242;#fbe3a0"],
+  ["🦍","גורילה","או או!","תתופף על החזה כמו גורילה חזקה. שיניים חזקות!","#9a9aab","side face nose;#4a4a57;#8a8296"],
+  ["🐧","פינגווין","דידוי דידוי!","תדדה לכיור כמו פינגווין. דידוי, דידוי!","#7ec8f0","face beak;#2b2f3a;#ffffff"],
+  ["🦉","ינשוף","הו הו!","תעשה עיניים גדולות של ינשוף בזמן שמצחצחים. הו הו!","#c99f63","pointy beak bigeyes;#c99f63;#f3e2c4"],
+  ["🐍","נחש","סססססס!","תעשה ססס כמו נחש בזמן שמצחצחים. סססססס!","#9bd34c","dots spots;#8bc63f;#c9eb98"],
+  ["🦆","ברווז","גע גע!","גע גע! תלך לכיור כמו ברווז.","#ffd43b","beak;#ffd43b;#fff0a8"],
+  ["🐓","תרנגול","קוקוריקו!","קוקוריקו! תנפנף בכנפיים כמו תרנגול, ובוא לצחצח.","#ff7563","comb beak;#fff4e8;#ffffff"],
+  ["🐑","כבשה","מההההה!","מההה! לכבשה הרכה יש שיניים נקיות.","#e4dcc8","wool side nose;#5b5050;#7a6d6b"],
+  ["🦊","שועל","שששש!","תתגנב לכיור בשקט כמו שועל. שששש!","#ff7a2f","pointy nose whisk;#ff7a2f;#fff7ee"],
+  ["🐼","פנדה","אמ אמ!","תאכל במבוק, אמ אמ, ואז נצחצח שיני פנדה.","#9fe29a","round inkears patches nose;#ffffff;#ffffff"],
+  ["🦓","זברה","טק טק טק!","תדהר לכיור כמו זברה. טק, טק, טק!","#cdd7dc","horse stripes dots;#fafafa;#4a4a4a"],
+  ["🦫","בונה","כרסום כרסום!","תראה לי שיניים גדולות של בונה. כרסום, כרסום!","#b07a52","smallround nose buck whisk;#a0693f;#d9b08a"],
+  ["🐳","לווייתן","שפריץ!","תפתח גדול כמו לווייתן ענק. שפריץ, שפריץ!","#3fa9f5","spout dots;#3fa9f5;#d6eefc"],
+  ["🐨","קואלה","אהההה!","תעשה פיהוק ישנוני של קואלה. אהההה!","#a9bcab","biground nose;#a9b3b8;#dfe4e6"],
+  ["🐙","תמנון","שמונה ידיים!","תנפנף בידיים כמו תמנון בזמן שמצחצחים.","#ff7aa8","spots dots;#ff7aa8;#ffc2d6"],
+  ["🐝","דבורה","בזזזז!","תזמזם כמו דבורה בזמן שמצחצחים. בזזזז!","#ffcc00","antennae bands;#ffcc00;#fff1a6"],
+  ["🦜","תוכי","מצחצחים!","תגיד מצחצחים, מצחצחים, כמו תוכי!","#3ddc84","beak;#ff4b3e;#ffffff"],
+  ["🐢","צב","לאט לאט!","לאט ובעדינות, כמו צב. מצחצחים, מצחצחים.","#5fc28a","dots spots;#5fc28a;#c3ecd2"],
+  ["🦘","קנגורו","הופ הופ!","הופ, הופ, הופ! תקפוץ לכיור כמו קנגורו!","#e3a066","long nose;#c9844f;#f0d2b0"],
+  ["🐫","גמל","הומף!","תעשה חיוך גדול של גמל ותראה לי שיני גמל.","#e8c07a","side dots;#e8c07a;#f6e3c0"],
+].map(([e, n, s, t, c, k]) => ({ e, n, s, t, c, k }));
+
+// Four stages: [up|lo]-[o]pen / [s]hut. Each runs STEP seconds; the "next" button skips ahead.
+const STEP = 30;
+const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+let day = 0, cur = null, timer = 0, st = 0, s0 = 0, lock = null, voice = null, openT = 0;
+
+// Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
+// opens, teeth that light up for the current zone, and arrows pointing at them. Built from the look tokens.
+const INK = '#24190d';
+const mir = s => s + `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+const ARROW = (cls, x, y, r) => `<g class="arw ${cls}" transform="translate(${x} ${y}) rotate(${r}) scale(.9)"><g class="bob"><path d="M0,0 L-22,-24 L-9,-24 L-9,-54 L9,-54 L9,-24 L22,-24Z"/></g></g>`;
+function mugSVG(a) {
+  const [tk, H, m] = a.k.split(';'), toks = tk.split(' '), has = t => toks.includes(t);
+  const M = `fill="${m}"`, pink = has('inkears') ? INK : '#ffb3c4', ear = has('inkears') ? `fill="${INK}"` : 'class="hd"';
+  const halo = (n, r, rad, fill) => Array.from({ length: n }, (_, i) => { const t = i / n * 6.2832; return `<circle cx="${(100 + r * Math.cos(t)).toFixed(1)}" cy="${(100 + r * Math.sin(t)).toFixed(1)}" r="${rad}" fill="${fill}"/>`; }).join('');
+  const EARS = {
+    round: `<circle cx="26" cy="24" r="28" ${ear}/><circle cx="28" cy="26" r="14" fill="${pink}"/>`,
+    biground: `<circle cx="16" cy="30" r="36" ${ear}/><circle cx="20" cy="32" r="21" fill="${pink}"/>`,
+    smallround: `<circle cx="38" cy="20" r="16" ${ear}/><circle cx="39" cy="21" r="8" fill="${pink}"/>`,
+    pointy: `<path d="M12,70 L18,-6 L84,18Z" ${ear}/><path d="M26,52 L28,10 L66,24Z" fill="${pink}"/>`,
+    long: `<g transform="rotate(-12 66 10)"><ellipse cx="66" cy="10" rx="17" ry="36" class="hd"/><ellipse cx="66" cy="12" rx="8" ry="25" fill="${pink}"/></g>`,
+    horse: `<g transform="rotate(-25 50 14)"><ellipse cx="50" cy="14" rx="12" ry="22" class="hd"/><ellipse cx="50" cy="16" rx="5" ry="13" fill="${pink}"/></g>`,
+    side: `<circle cx="2" cy="96" r="22" class="hd"/><circle cx="4" cy="96" r="12" ${M}/>`,
+    cow: `<g transform="rotate(-20 -2 72)"><ellipse cx="-2" cy="72" rx="27" ry="13" class="hd"/><ellipse cx="0" cy="72" rx="15" ry="6" fill="${pink}"/></g>`,
+    big: `<ellipse cx="-6" cy="98" rx="38" ry="54" class="hd"/><ellipse cx="-2" cy="98" rx="22" ry="38" fill="#f6b8c8"/>`,
+    bump: `<circle cx="64" cy="36" r="30" class="hd"/>`,
+    floppy: `<ellipse cx="16" cy="80" rx="22" ry="46" transform="rotate(14 16 80)" class="dk"/>`,
+  };
+  // Silhouette: everything around the head; drawn once fat in the sticker-edge colour, then in colour.
+  let sil = '';
+  if (has('mane')) sil += halo(16, 104, 21, '#c8641a');
+  if (has('wool')) sil += halo(18, 100, 19, '#fffdf8');
+  for (const e in EARS) if (has(e)) sil += mir(EARS[e]);
+  if (has('horns')) sil += mir('<path d="M42,26 Q14,10 20,-12 Q34,8 56,18Z" fill="#f3e6c4"/>');
+  if (has('ossi')) sil += mir('<path d="M80,20 L74,-8" stroke="#b8752a" stroke-width="9" stroke-linecap="round"/><circle cx="74" cy="-10" r="9" fill="#b8752a"/>');
+  if (has('comb')) sil += '<g fill="#e5322d"><circle cx="82" cy="0" r="13"/><circle cx="100" cy="-8" r="15"/><circle cx="118" cy="0" r="13"/></g>';
+  if (has('spikes')) sil += '<path d="M66,12 L76,-16 L90,4Z M89,3 L100,-24 L111,3Z M110,4 L124,-16 L134,12Z" class="dk"/>';
+  if (has('fin')) sil += '<path d="M76,8 Q102,-34 128,6Z" class="dk"/>';
+  if (has('spout')) sil += '<g fill="#9fdcff"><rect x="96" y="-12" width="8" height="18" rx="4"/><circle cx="100" cy="-16" r="9"/><circle cx="82" cy="-22" r="7"/><circle cx="118" cy="-22" r="7"/></g>';
+  if (has('antennae')) sil += mir(`<path d="M82,10 L68,-16" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="66" cy="-18" r="8" fill="${INK}"/>`);
+  sil += '<circle cx="100" cy="100" r="100" class="hd"/>';
+  // Face details, back to front.
+  let face = '';
+  if (has('spots')) face += '<g class="dk"><circle cx="36" cy="50" r="9"/><circle cx="60" cy="22" r="6"/><circle cx="152" cy="38" r="11"/><circle cx="172" cy="80" r="7"/></g>';
+  if (has('inkspots')) face += `<g fill="${INK}"><circle cx="40" cy="44" r="16"/><circle cx="162" cy="56" r="12"/></g>`;
+  if (has('stripes')) face += mir(`<path d="M92,0 L100,30 L104,0Z M68,5 L80,28 L84,2Z M0,90 L34,98 L1,106Z M4,118 L30,120 L7,130Z" fill="${INK}"/>`);
+  if (has('bands')) face += `<g clip-path="url(#hc)" fill="${INK}"><rect x="0" y="10" width="200" height="13"/><rect x="0" y="34" width="200" height="11"/></g>`;
+  if (has('face')) face += mir(`<circle cx="74" cy="72" r="30" ${M}/>`);
+  face += `<ellipse cx="100" cy="134" rx="74" ry="56" ${M}/>`;
+  if (has('patches')) face += mir(`<ellipse cx="64" cy="70" rx="21" ry="27" transform="rotate(25 64 70)" fill="${INK}"/>`);
+  face += mir('<circle cx="32" cy="128" r="11" fill="#ff6f91" opacity=".35"/>');
+  if (has('floppy')) face += mir(EARS.floppy);
+  if (has('trunk')) { const d = 'M100,104 C98,70 100,46 114,26 C120,16 134,18 130,30'; face += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${H}" stroke-width="20" stroke-linecap="round"/>`; }
+  const bump = has('bump'), ex = bump ? 64 : 66, ey = bump ? 36 : 68, er = has('bigeyes') ? 20 : 14;
+  face += mir(`<circle cx="${ex}" cy="${ey}" r="${er}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${ex + 2}" cy="${ey + 2}" r="${er * .55}" fill="${INK}"/><circle cx="${ex}" cy="${ey - 2}" r="${er * .2}" fill="#fff"/>`);
+  if (has('nose')) face += `<path d="M86,90 Q100,84 114,90 Q108,106 100,106 Q92,106 86,90Z" fill="${INK}"/>`;
+  if (has('dots')) face += `<circle cx="92" cy="98" r="3.5" fill="${INK}"/><circle cx="108" cy="98" r="3.5" fill="${INK}"/>`;
+  if (has('pig')) face += `<ellipse cx="100" cy="94" rx="22" ry="15" fill="#ff7aa5" stroke="${INK}" stroke-width="3"/><ellipse cx="93" cy="94" rx="3.5" ry="5" fill="${INK}"/><ellipse cx="107" cy="94" rx="3.5" ry="5" fill="${INK}"/>`;
+  if (has('beak')) face += `<path d="M80,84 Q100,78 120,84 L100,106Z" fill="#ffa31a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  if (has('whisk')) face += mir(`<path d="M46,122 L10,114 M46,130 L8,134" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`);
+  // Teeth: a row of 6 on top (class up) and 6 below (class lo), drawn for the open mouth and again for the
+  // closed grin. `base` is where a row is rooted: top edge for upper teeth, bottom edge for lower teeth.
+  const sharp = has('sharp'), buck = has('buck');
+  const row = (up, base, h, front) => {
+    let s = '';
+    for (let i = 0; i < 6; i++) {
+      const x = 46 + i * 18, hh = h + (i === 2 || i === 3 ? front : 0), cls = `t ${up ? 'up' : 'lo'}`;
+      s += sharp ? `<path class="${cls}" d="M${x},${base} h16 l-8,${up ? hh : -hh}z"/>` : `<rect class="${cls}" x="${x}" y="${up ? base : base - hh}" width="16" height="${hh}" rx="5"/>`;
+    }
+    return s;
+  };
+  const lips = '<rect x="45" y="110" width="110" height="62" rx="28"', grin = '<rect x="40" y="120" width="120" height="40" rx="16"';
+  return `<svg viewBox="-40 -40 280 280" style="--h:${H}"><defs><clipPath id="mc">${lips}/></clipPath><clipPath id="gc">${grin}/></clipPath><clipPath id="hc"><circle cx="100" cy="100" r="100"/></clipPath></defs>`
+    + `<g class="ol">${sil}</g>${sil}${face}`
+    + `<g class="mouth">${lips} fill="#5b1a2a"/><g clip-path="url(#mc)"><ellipse cx="100" cy="178" rx="36" ry="20" fill="#ff8299"/>${row(1, 104, 22, buck ? 12 : 2)}${row(0, 178, 18, 2)}</g>${lips} fill="none" stroke="${INK}" stroke-width="3.5"/></g>`
+    + `<g class="grin">${grin} fill="#5b1a2a"/><g clip-path="url(#gc)">${row(0, 166, 26, 0)}${row(1, 114, 26, buck ? 10 : 0)}</g>${grin} fill="none" stroke="${INK}" stroke-width="3.5"/></g>`
+    + ARROW('a-up-o', 130, 116, 60) + ARROW('a-lo-o', 130, 166, 120) + ARROW('a-up-s', 134, 126, 60) + ARROW('a-lo-s', 134, 156, 120) + '</svg>';
+}
+
+// Same animal all day on every device; each cycle visits every animal once before any repeats.
+const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const perm = c => { const r = rng(c * 9973 + 17), o = A.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+const pick = n => { const N = A.length, c = Math.floor(n / N), o = perm(c); if (o[0] === perm(c - 1)[N - 1]) [o[0], o[1]] = [o[1], o[0]]; return A[o[n % N]]; };
+
+const intro = a => `בוא נצחצח שיניים כמו ${a.n}! ${a.t}`;
+const findVoice = () => { try { voice = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} };
+try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+function speak(s) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
+function bump(cls) { const f = $('face'); f.classList.remove('pop', 'jump'); void f.offsetWidth; f.classList.add(cls); }
+function stars() { try { return JSON.parse(localStorage.getItem('brushStars')) || {}; } catch (e) { return {}; } }
+function addStar() { const s = stars(); s[day] = (s[day] || 0) + 1; try { localStorage.setItem('brushStars', JSON.stringify(s)); } catch (e) {} }
+
+function week() {
+  const s = stars(), out = [];
+  for (let i = 6; i >= 0; i--) {
+    const n = day - i, a = i ? pick(n) : cur;
+    const wd = new Date(n * 864e5).toLocaleDateString('he-IL', { weekday: 'narrow', timeZone: 'UTC' });
+    out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : 'היום'}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
+  }
+  $('week').innerHTML = out.join('');
+}
+
+function show(a) {
+  cur = a;
+  root.style.setProperty('--c', a.c);
+  $('sticker').classList.remove('wait');
+  $('sticker').setAttribute('aria-label', `${a.n}. לוחצים כדי לשמוע.`);
+  $('face').classList.remove('q');
+  $('face').textContent = a.e;
+  $('mug').innerHTML = mugSVG(a);
+  $('lead').textContent = 'בוא נצחצח כמו';
+  $('name').textContent = a.n + '!';
+  $('act').textContent = a.t;
+  $('info').hidden = $('btns').hidden = $('other').hidden = false;
+  $('hint').textContent = '';
+  bump('pop');
+  week();
+  speak(intro(a));
+}
+
+function init() {
+  const now = new Date();
+  day = dayNum(now); cur = null;
+  root.style.setProperty('--c', '#ffc83d');
+  $('sticker').classList.add('wait');
+  $('sticker').setAttribute('aria-label', 'לוחצים כדי לגלות את החיה של היום');
+  $('face').classList.add('q');
+  $('face').textContent = '?';
+  $('lead').textContent = 'מי אנחנו היום?';
+  $('info').hidden = $('btns').hidden = $('other').hidden = true;
+  $('hint').textContent = 'לוחצים על העיגול!';
+  $('date').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  week();
+}
+
+function stage(i) {
+  st = i; s0 = Date.now();
+  const [z, m] = STAGES[i];
+  $('mug').dataset.z = z;
+  $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
+  speak(i ? m : `מצחצחים כמו ${cur.n}! ${m}`);
+}
+
+// Next stage, or finish after the last one. Used by the timer and by the "next" button.
+function advance() { if (st < STAGES.length - 1) { stage(st + 1); tick(); } else stop(true); }
+
+function tick() {
+  const e = (Date.now() - s0) / 1000;
+  if (e >= STEP) return advance();
+  $('prog').style.strokeDashoffset = 100 - (st + e / STEP) / STAGES.length * 100;
+  const left = Math.max(0, Math.ceil((STAGES.length - st) * STEP - e));
+  $('go').textContent = `עצור  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+}
+
+function start() {
+  document.body.classList.add('brushing');
+  $('sticker').classList.add('turn'); // turn to face you...
+  openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
+  $('other').hidden = $('say').hidden = true;
+  $('next').hidden = false;
+  stage(0);
+  tick();
+  timer = setInterval(tick, 250);
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) {}
+}
+
+function stop(done) {
+  clearInterval(timer); timer = 0; clearTimeout(openT);
+  document.body.classList.remove('brushing');
+  $('sticker').classList.remove('turn');
+  $('mug').classList.remove('open');
+  try { lock && lock.release(); } catch (e) {}
+  lock = null;
+  $('prog').style.strokeDashoffset = 100;
+  $('go').textContent = 'צחצוח 2 דקות';
+  $('other').hidden = $('say').hidden = false;
+  $('next').hidden = true;
+  if (done) {
+    addStar(); week(); bump('jump');
+    const m = `כל הכבוד! צחצחת כמו ${cur.n}!`;
+    $('hint').textContent = m + ' ★';
+    speak(m);
+  } else $('hint').textContent = '';
+}
+
+$('sticker').addEventListener('click', () => { if (!cur) show(pick(day)); else { bump('jump'); speak(cur.s); } });
+$('say').addEventListener('click', () => speak(intro(cur)));
+$('go').addEventListener('click', () => timer ? stop(false) : start());
+$('next').addEventListener('click', () => { if (timer) advance(); });
+$('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
+// Left open overnight? Start fresh with the new day's animal.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !timer && dayNum(new Date()) !== day) init(); });
+init();
+}
+</script>
+</body>
+</html>
