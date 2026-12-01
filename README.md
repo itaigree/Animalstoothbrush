@@ -19,12 +19,21 @@ All 38 animals appear once before any repeats, and the same animal never shows u
 
 ## Use it on your phone
 
-It's a single file, `index.html`, with no build step. To host it for free with GitHub Pages:
+It's a PWA (installable web app) with no build step: `index.html` is the whole app, `manifest.webmanifest`
+and the `icon-*.png` files make it installable, and `sw.js` makes it open offline. To host it for free with GitHub Pages:
 
 1. On GitHub, go to **Settings → Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
 3. After a minute it's live at `https://itaigree.github.io/Animalstoothbrush/`.
-4. Open that link on your phone and use **Add to Home Screen** so it opens like an app.
+4. Install it on the phone:
+   - **iPhone:** open the link in Safari → Share → **Add to Home Screen**.
+   - **Android:** open it in Chrome → **Install app** (or ⋮ → **Add to Home screen**).
+
+It then opens full screen from its lion icon and works without internet.
+
+**Updates:** anything merged to `main` goes live in a minute or two. The installed app shows the new version
+the second time it's opened after that (the first open fetches it in the background). If you change which files
+the app needs, bump `CACHE` in `sw.js` (e.g. `brush-v2`) so old copies are cleared.
 
 ## Changing the animals
 
