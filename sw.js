@@ -10,7 +10,9 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  // Other apps on this github.io address share the same cache storage, so only
+  // old copies of this app (names starting with "brush-") are removed.
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('brush-') && k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -23,9 +25,12 @@ self.addEventListener('fetch', e => {
     return res;
   });
   e.respondWith(
-    caches.match(req, { ignoreSearch: true })
+    caches.open(CACHE)
+      // Look only in this app's own cache. The query string is ignored for this
+      // app's own files only, so a Google Fonts request can't get the wrong file.
+      .then(c => c.match(req, { ignoreSearch: new URL(req.url).origin === self.location.origin }))
       .then(hit => hit || net)
-      .catch(() => req.mode === 'navigate' ? caches.match('./index.html') : Response.error())
+      .catch(() => req.mode === 'navigate' ? caches.open(CACHE).then(c => c.match('./index.html')) : Response.error())
   );
   e.waitUntil(net.catch(() => {}));
 });
