@@ -92,6 +92,16 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 @keyframes breathe{50%{transform:scale(1.05)}}
 @keyframes pop{0%{transform:scale(.1) rotate(25deg)}100%{transform:none}}
 @keyframes jump{40%{transform:translateY(-18%) scale(1.08)}}
+#vcBtn{background:none;border:0;color:var(--ink);font:500 14px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;margin-top:4px;opacity:.65}
+#vc{border:3px solid var(--ink);border-radius:24px;background:var(--bg);color:var(--ink);padding:18px;width:min(92vw,440px);max-height:90vh;font:500 16px/1.45 var(--font)}
+#vc::backdrop{background:#0008}
+#vc h2{margin:0 0 4px;font-size:24px}
+#vc p{margin:8px 0}
+#vcOut{font-weight:600;min-height:2.9em}
+#vc pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:12px;padding:10px;margin:8px 0;text-align:left;user-select:text;-webkit-user-select:text}
+.vcb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.vcb button{flex:1 1 120px;min-height:46px;border-radius:999px;border:3px solid var(--ink);background:var(--soft);color:var(--ink);font:600 16px var(--font);cursor:pointer;padding:0 12px}
+.vcb .pri{background:var(--ink);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,8 +130,16 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
   <footer>
     <p>השבוע (כוכב על כל צחצוח של 2 דקות)</p>
     <ol id="week"></ol>
+    <button id="vcBtn">הקול לא עובד? לבדיקה</button>
   </footer>
 </main>
+<dialog id="vc" aria-labelledby="vcT">
+  <h2 id="vcT">בדיקת קול</h2>
+  <div class="vcb"><button id="vcHe" class="pri">בדיקה בעברית</button><button id="vcEn">English test</button></div>
+  <p id="vcOut" role="status" aria-live="polite"></p>
+  <pre id="vcInfo" dir="ltr"></pre>
+  <div class="vcb"><button id="vcFix">איפוס הקול</button><button id="vcCopy">העתקת הפרטים</button><button id="vcClose">סגירה</button></div>
+</dialog>
 <script>
 {
 // [emoji, name, sound, what to do, colour, look]. Adding or removing animals reshuffles the calendar.
@@ -174,7 +192,7 @@ const STEP = 30;
 const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-let day = 0, cur = null, timer = 0, st = 0, s0 = 0, lock = null, voice = null, openT = 0;
+let day = 0, cur = null, timer = 0, st = 0, s0 = 0, lock = null, voice = null, utt = null, openT = 0;
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
 // opens, teeth that light up for the current zone, and arrows pointing at them. Built from the look tokens.
@@ -256,9 +274,22 @@ const perm = c => { const r = rng(c * 9973 + 17), o = A.map((_, i) => i); for (l
 const pick = n => { const N = A.length, c = Math.floor(n / N), o = perm(c); if (o[0] === perm(c - 1)[N - 1]) [o[0], o[1]] = [o[1], o[0]]; return A[o[n % N]]; };
 
 const intro = a => `בוא נצחצח שיניים כמו ${a.n}! ${a.t}`;
-const findVoice = () => { try { voice = speechSynthesis.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} };
+// Prefer a Hebrew voice stored on the phone, so it also talks offline.
+const findVoice = () => { try { const he = speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); voice = he.find(v => v.localService) || he[0] || null; } catch (e) {} if ($('vc').open) vcInfo(); };
 try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
-function speak(s) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2; speechSynthesis.speak(u); } catch (e) {} }
+// The installed app can stay open in the background for days. If the phone paused speech meanwhile (locked or
+// switched away mid-sentence), cancel() leaves it paused and every later line is silent, so resume() each time.
+// The utterance is kept in `utt` so it isn't garbage-collected while it is being read (a Chrome quirk).
+function speak(s) {
+  try {
+    const ss = speechSynthesis;
+    if (ss.speaking || ss.pending) ss.cancel();
+    ss.resume();
+    if (!voice) findVoice();
+    const u = utt = new SpeechSynthesisUtterance(s); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
+    ss.speak(u);
+  } catch (e) {}
+}
 function bump(cls) { const f = $('face'); f.classList.remove('pop', 'jump'); void f.offsetWidth; f.classList.add(cls); }
 function stars() { try { return JSON.parse(localStorage.getItem('brushStars')) || {}; } catch (e) { return {}; } }
 function addStar() { const s = stars(); s[day] = (s[day] || 0) + 1; try { localStorage.setItem('brushStars', JSON.stringify(s)); } catch (e) {} }
@@ -363,6 +394,61 @@ $('next').addEventListener('click', () => { if (timer) advance(); });
 $('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
 // Left open overnight? Start fresh with the new day's animal.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !timer && dayNum(new Date()) !== day) init(); });
+
+// Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
+// to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not
+// resume() first, so a paused engine shows up as paused instead of being fixed quietly.
+const VC_NOHE = 'אין בטלפון קול בעברית. מורידים אותו בהגדרות ההקראה של הטלפון.';
+const VC_BUSY = 'משהו אחר תופס את הרמקול (שיחה, מוזיקה). סוגרים אותו ומנסים שוב.';
+const VC_CUT = 'הבדיקה נקטעה. לוחצים שוב.';
+const VC_ERR = { 'language-unavailable': VC_NOHE, 'voice-unavailable': VC_NOHE, 'not-allowed': 'הטלפון חסם את הקול. לוחצים שוב על הבדיקה.', 'network': 'הקול הזה צריך אינטרנט, ואין חיבור.', 'audio-busy': VC_BUSY, 'audio-hardware': VC_BUSY, 'interrupted': VC_CUT, 'canceled': VC_CUT };
+let vcLast = 'no test yet';
+const yn = b => b ? 'yes' : 'no';
+function vcInfo() {
+  const ss = window.speechSynthesis, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const out = [`opened as: ${app ? 'home-screen app' : 'browser tab'}`, `online: ${yn(navigator.onLine)}`];
+  if (!ss) out.push('speech: not supported');
+  else {
+    const vs = ss.getVoices(), he = vs.filter(v => /^(he|iw)/i.test(v.lang));
+    out.push(`voices: ${vs.length}, Hebrew: ${he.length ? he.map(v => `${v.name} (${v.lang}${v.localService ? '' : ', online only'})`).join('; ') : 'none found'}`);
+    out.push(`app uses: ${voice ? voice.name : 'phone default for he-IL'}`);
+    out.push(`engine: speaking=${yn(ss.speaking)} pending=${yn(ss.pending)} paused=${yn(ss.paused)}`);
+  }
+  out.push(`last test: ${vcLast}`, `device: ${navigator.userAgent}`);
+  $('vcInfo').textContent = out.join('\n');
+}
+function vcSay(m) { $('vcOut').textContent = m; vcInfo(); }
+function vcTest(text, lang) {
+  const ss = window.speechSynthesis;
+  if (!ss) return vcSay('הדפדפן הזה לא יודע להקריא.');
+  const was = ss.paused;
+  let began = false, over = false;
+  try {
+    if (ss.speaking || ss.pending) ss.cancel();
+    const u = utt = new SpeechSynthesisUtterance(text);
+    u.lang = lang; if (lang === 'he-IL' && voice) u.voice = voice;
+    u.onstart = () => { began = true; vcLast = `${lang}: started`; vcSay('מקריא עכשיו…'); };
+    u.onend = () => { over = true; vcLast = `${lang}: started and finished`; vcSay('הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.'); };
+    u.onerror = e => { over = true; vcLast = `${lang}: error ${e.error}`; vcSay(VC_ERR[e.error] || 'ההקראה של הטלפון נכשלה. מפעילים מחדש את הטלפון ומנסים שוב.'); };
+    vcLast = `${lang}: waiting`; vcSay('בודקים…');
+    ss.speak(u);
+  } catch (e) { vcLast = `${lang}: ${e}`; return vcSay('הטלפון לא הסכים להקריא.'); }
+  setTimeout(() => {
+    if (began || over) return;
+    vcLast = `${lang}: no answer after 4 s${was ? ', engine was paused' : ''}`;
+    vcSay(`${was ? 'הקול מושהה ותקוע.' : 'הטלפון לא התחיל להקריא.'} לוחצים על "איפוס הקול". אם גם זה לא עוזר, סוגרים את האפליקציה לגמרי (מחליקים אותה למעלה ממסך האפליקציות הפתוחות) ופותחים שוב.`);
+  }, 4000);
+}
+$('vcBtn').addEventListener('click', () => { $('vcOut').textContent = 'לוחצים על בדיקה ומקשיבים.'; vcInfo(); try { $('vc').showModal(); } catch (e) { $('vc').setAttribute('open', ''); } });
+$('vcHe').addEventListener('click', () => vcTest('שלום! הקול עובד.', 'he-IL'));
+$('vcEn').addEventListener('click', () => vcTest('Hello! The sound works.', 'en-US'));
+$('vcFix').addEventListener('click', () => { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {} findVoice(); vcTest('איפסנו את הקול. שומעים אותי?', 'he-IL'); });
+$('vcCopy').addEventListener('click', () => {
+  vcInfo();
+  const sel = () => { getSelection().selectAllChildren($('vcInfo')); $('vcOut').textContent = 'מסמנים את הפרטים ומעתיקים.'; };
+  try { navigator.clipboard.writeText($('vcInfo').textContent).then(() => { $('vcOut').textContent = 'הפרטים הועתקו. אפשר להדביק אותם בהודעה.'; }, sel); } catch (e) { sel(); }
+});
+$('vcClose').addEventListener('click', () => { try { $('vc').close(); } catch (e) { $('vc').removeAttribute('open'); } });
 init();
 // Installable app + works offline when served over https (GitHub Pages). Does nothing when opened as a file.
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

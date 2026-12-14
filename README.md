@@ -13,6 +13,7 @@ text-to-speech, which may need the Hebrew voice downloaded).
 - **Brush 2 min** starts the brushing. The animal turns to face you (a drawn face, not the emoji) and goes through four stages, 30 seconds each, with spoken cues: top teeth with the mouth open, bottom teeth with the mouth open, then top and bottom teeth with the mouth closed in a big grin. An arrow points at the teeth to brush and they light up. **Next** skips to the next stage as soon as you're done with one. A ring around the animal fills up as time passes, and the screen stays on while it runs. Finishing earns a star.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land.
+- **הקול לא עובד? לבדיקה** (under the week strip) opens a voice check: it reads a test line in Hebrew or English and shows what the phone's speech engine reports, then says what to do (sound muted, Hebrew voice missing, or speech stuck). **העתקת הפרטים** copies the details so you can paste them into a message.
 
 The animal is chosen from the date, so it stays the same all day and is the same on every phone.
 All 38 animals appear once before any repeats, and the same animal never shows up two days in a row.
