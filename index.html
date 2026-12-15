@@ -51,8 +51,8 @@ h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.1}
 .btns button{flex:1 1 150px;max-width:260px;min-height:58px;border-radius:999px;font:600 19px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--ink);padding:0 20px;white-space:nowrap}
 #say{background:var(--soft);color:var(--ink)}
 #say svg{transform:scaleX(-1)}
-#go{background:var(--ink);color:var(--bg);font-variant-numeric:tabular-nums}
-#other{background:none;border:0;color:var(--ink);font:500 16px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
+#go{background:var(--ink);color:var(--bg)}
+#other,#quit{background:none;border:0;color:var(--ink);font:500 16px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
 footer{width:100%;max-width:560px;margin-top:10px}
 footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 #week{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:22px}
@@ -80,8 +80,21 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 .open[data-z^=up] .up,.open[data-z^=lo] .lo{fill:#ffe45c;stroke:#e0a800;animation:glint .5s ease-in-out infinite alternate}
 .arw{opacity:0;transition:opacity .2s}
 .open[data-z=up-o] .a-up-o,.open[data-z=lo-o] .a-lo-o,.open[data-z=up-s] .a-up-s,.open[data-z=lo-s] .a-lo-s{opacity:1;transition-delay:.4s}
-#next{background:var(--ink);color:var(--bg)}
-.brushing #go{background:var(--soft);color:var(--ink)}
+/* While brushing: one big "next" button, and a row of three small ones (back, pause + time left, start over) */
+.ctl{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.ctl button{border-radius:999px;border:3px solid var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-family:var(--font);line-height:1}
+#next{width:min(100%,320px);min-height:68px;padding:0 24px;background:var(--ink);color:var(--bg);font-weight:700;font-size:25px}
+.sub{display:flex;justify-content:center;gap:8px;width:min(100%,380px)}
+.sub button{flex:1 1 0;min-height:46px;padding:0 6px;gap:5px;border-width:2.5px;background:var(--soft);color:var(--ink);font-weight:600;font-size:clamp(14px,4.3vw,16px)}
+.ctl svg{flex:none}
+.sub button:disabled{opacity:.35;cursor:default}
+#pause{font-variant-numeric:tabular-nums}
+.i-play,.paused .i-pause{display:none}
+.paused .i-play{display:inline}
+.paused #pause{background:var(--edge)}
+.paused #left{animation:blink 1s steps(1) infinite}
+.paused .bob,body.paused .mug .t{animation-play-state:paused}
+@keyframes blink{50%{opacity:.25}}
 [hidden]{display:none!important}
 .arw path{fill:#fff;stroke:#24190d;stroke-width:4.5;stroke-linejoin:round}
 .bob{animation:bob .45s ease-in-out infinite alternate}
@@ -123,9 +136,17 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
     <div id="btns" class="btns" hidden>
       <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>להשמיע</button>
       <button id="go">צחצוח 2 דקות</button>
-      <button id="next" hidden>הבא<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="ctl" class="ctl" hidden>
+      <button id="next">הבא<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="sub">
+        <button id="back"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>אחורה</button>
+        <button id="pause" aria-label="הפסקה"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg><span id="left">2:00</span></button>
+        <button id="again"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 13.5a7.5 7.5 0 1 0 2.2-6.3L3.5 10.2M3.5 4.5v5.7h5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>מההתחלה</button>
+      </div>
     </div>
     <button id="other" hidden>לא בא לך? נבחר חיה אחרת</button>
+    <button id="quit" hidden>יציאה מהצחצוח</button>
   </div>
   <footer>
     <p>השבוע (כוכב על כל צחצוח של 2 דקות)</p>
@@ -192,7 +213,8 @@ const STEP = 30;
 const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-let day = 0, cur = null, timer = 0, st = 0, s0 = 0, lock = null, voice = null, utt = null, openT = 0;
+// on = brushing; while paused, pe holds the ms already brushed in the current stage.
+let day = 0, cur = null, timer = 0, on = false, paused = false, pe = 0, st = 0, s0 = 0, lock = null, voice = null, utt = null, openT = 0;
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
 // opens, teeth that light up for the current zone, and arrows pointing at them. Built from the look tokens.
@@ -277,6 +299,10 @@ const intro = a => `בוא נצחצח שיניים כמו ${a.n}! ${a.t}`;
 // Prefer a Hebrew voice stored on the phone, so it also talks offline.
 const findVoice = () => { try { const he = speechSynthesis.getVoices().filter(v => /^(he|iw)/i.test(v.lang)); voice = he.find(v => v.localService) || he[0] || null; } catch (e) {} if ($('vc').open) vcInfo(); };
 try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+// Unvocalised פה can be read "po" (here) instead of "pe" (mouth). Every פה and הפה in the app means mouth, so the
+// voice gets the word with niqqud (pe, dagesh, segol). Whole words only, so ג'ירפה is left alone.
+const PE = /(^|[^\u0590-\u05FF])(ה?)פה(?![\u0590-\u05FF])/g;
+const sayable = s => s.replace(PE, '$1$2\u05E4\u05BC\u05B6\u05D4');
 // The installed app can stay open in the background for days. If the phone paused speech meanwhile (locked or
 // switched away mid-sentence), cancel() leaves it paused and every later line is silent, so resume() each time.
 // The utterance is kept in `utt` so it isn't garbage-collected while it is being read (a Chrome quirk).
@@ -286,7 +312,7 @@ function speak(s) {
     if (ss.speaking || ss.pending) ss.cancel();
     ss.resume();
     if (!voice) findVoice();
-    const u = utt = new SpeechSynthesisUtterance(s); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
+    const u = utt = new SpeechSynthesisUtterance(sayable(s)); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
     ss.speak(u);
   } catch (e) {}
 }
@@ -342,26 +368,46 @@ function stage(i) {
   const [z, m] = STAGES[i];
   $('mug').dataset.z = z;
   $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
+  $('back').disabled = !i;
   speak(i ? m : `מצחצחים כמו ${cur.n}! ${m}`);
 }
 
-// Next stage, or finish after the last one. Used by the timer and by the "next" button.
-function advance() { if (st < STAGES.length - 1) { stage(st + 1); tick(); } else stop(true); }
+// Go to stage i, or finish after the last one. Used by the timer and by the next / back / start-over buttons,
+// which also end a pause.
+function to(i) {
+  if (paused) hold(false);
+  if (i < STAGES.length) { stage(i); tick(); } else stop(true);
+}
 
 function tick() {
-  const e = (Date.now() - s0) / 1000;
-  if (e >= STEP) return advance();
+  const e = (paused ? pe : Date.now() - s0) / 1000;
+  if (e >= STEP) return to(st + 1);
   $('prog').style.strokeDashoffset = 100 - (st + e / STEP) / STAGES.length * 100;
   const left = Math.max(0, Math.ceil((STAGES.length - st) * STEP - e));
-  $('go').textContent = `עצור  ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+}
+
+// Pause: the clock, the ring and the arrows stop and the voice goes quiet until the same button is pressed again.
+function hold(p) {
+  if (p) {
+    tick(); if (!on) return; // catch up first, in case this stage (or the last one) had just run out
+    pe = Date.now() - s0; clearInterval(timer); timer = 0;
+    try { speechSynthesis.cancel(); } catch (e) {}
+  } else { s0 = Date.now() - pe; timer = setInterval(tick, 250); }
+  paused = p;
+  document.body.classList.toggle('paused', p);
+  $('pause').setAttribute('aria-label', p ? 'המשך' : 'הפסקה');
+  $('quit').hidden = !p;
 }
 
 function start() {
+  if (on) return;
+  on = true;
   document.body.classList.add('brushing');
   $('sticker').classList.add('turn'); // turn to face you...
   openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
-  $('other').hidden = $('say').hidden = true;
-  $('next').hidden = false;
+  $('btns').hidden = $('other').hidden = true;
+  $('ctl').hidden = false;
   stage(0);
   tick();
   timer = setInterval(tick, 250);
@@ -369,16 +415,16 @@ function start() {
 }
 
 function stop(done) {
-  clearInterval(timer); timer = 0; clearTimeout(openT);
+  if (paused) hold(false);
+  clearInterval(timer); timer = 0; clearTimeout(openT); on = false;
   document.body.classList.remove('brushing');
   $('sticker').classList.remove('turn');
   $('mug').classList.remove('open');
   try { lock && lock.release(); } catch (e) {}
   lock = null;
   $('prog').style.strokeDashoffset = 100;
-  $('go').textContent = 'צחצוח 2 דקות';
-  $('other').hidden = $('say').hidden = false;
-  $('next').hidden = true;
+  $('btns').hidden = $('other').hidden = false;
+  $('ctl').hidden = true;
   if (done) {
     addStar(); week(); bump('jump');
     const m = `כל הכבוד! צחצחת כמו ${cur.n}!`;
@@ -389,11 +435,15 @@ function stop(done) {
 
 $('sticker').addEventListener('click', () => { if (!cur) show(pick(day)); else { bump('jump'); speak(cur.s); } });
 $('say').addEventListener('click', () => speak(intro(cur)));
-$('go').addEventListener('click', () => timer ? stop(false) : start());
-$('next').addEventListener('click', () => { if (timer) advance(); });
+$('go').addEventListener('click', start);
+$('next').addEventListener('click', () => on && to(st + 1));
+$('back').addEventListener('click', () => on && to(Math.max(0, st - 1)));
+$('again').addEventListener('click', () => on && to(0));
+$('pause').addEventListener('click', () => { if (!on) return; hold(!paused); if (!paused) speak(`ממשיכים! ${STAGES[st][1]}`); });
+$('quit').addEventListener('click', () => on && stop(false));
 $('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
 // Left open overnight? Start fresh with the new day's animal.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !timer && dayNum(new Date()) !== day) init(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !on && dayNum(new Date()) !== day) init(); });
 
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
 // to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not

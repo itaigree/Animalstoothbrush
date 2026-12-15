@@ -10,7 +10,12 @@ text-to-speech, which may need the Hebrew voice downloaded).
 
 - **Tap the "?" circle** to reveal today's animal. The phone reads it out loud ("Let's brush our teeth like a lion! Open your mouth super wide and ROAR!").
 - **Tap the animal again** and it makes its sound.
-- **Brush 2 min** starts the brushing. The animal turns to face you (a drawn face, not the emoji) and goes through four stages, 30 seconds each, with spoken cues: top teeth with the mouth open, bottom teeth with the mouth open, then top and bottom teeth with the mouth closed in a big grin. An arrow points at the teeth to brush and they light up. **Next** skips to the next stage as soon as you're done with one. A ring around the animal fills up as time passes, and the screen stays on while it runs. Finishing earns a star.
+- **Brush 2 min** starts the brushing. The animal turns to face you (a drawn face, not the emoji) and goes through four stages, 30 seconds each, with spoken cues: top teeth with the mouth open, bottom teeth with the mouth open, then top and bottom teeth with the mouth closed in a big grin. An arrow points at the teeth to brush and they light up. A ring around the animal fills up as time passes, and the screen stays on while it runs. Finishing earns a star. While brushing:
+  - **הבא** (the big button) skips to the next stage as soon as you're done with one.
+  - **אחורה** goes back one stage and starts it again.
+  - **⏸ and the time left** pauses: the clock, ring and voice stop until you press it again (▶). While paused, **יציאה מהצחצוח** ends the brushing without a star.
+  - **מההתחלה** starts the 2 minutes over from the first stage.
+- The voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land.
 - **הקול לא עובד? לבדיקה** (under the week strip) opens a voice check: it reads a test line in Hebrew or English and shows what the phone's speech engine reports, then says what to do (sound muted, Hebrew voice missing, or speech stuck). **העתקת הפרטים** copies the details so you can paste them into a message.
