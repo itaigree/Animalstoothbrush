@@ -41,6 +41,16 @@ It then opens full screen from its lion icon and works without internet.
 the second time it's opened after that (the first open fetches it in the background). If you change which files
 the app needs, bump `CACHE` in `sw.js` (e.g. `brush-v2`) so old copies are cleared.
 
+## Visit count
+
+The published app counts visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): free, no
+cookies, nothing stored on the device. It uses the Cloudflare site registered for `itaigree.github.io`, which all the
+apps on that address share; Cloudflare tells them apart by path (`/Animalstoothbrush/`). Each visit sends the page
+address, the referrer, the browser and device and the load timings, and nothing about the animals or the stars.
+
+The token is at the bottom of `index.html` (it isn't a secret). To turn the count off, set it to `''`. Opening the file
+on a computer isn't counted, and neither is opening the app offline.
+
 ## Changing the animals
 
 Edit the `A` list near the top of the `<script>` in `index.html`. Each line is
