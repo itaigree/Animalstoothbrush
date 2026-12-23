@@ -343,6 +343,7 @@ function show(a) {
   $('act').textContent = a.t;
   $('info').hidden = $('btns').hidden = $('other').hidden = false;
   $('hint').textContent = '';
+  movedAt = performance.now();
   bump('pop');
   week();
   speak(intro(a));
@@ -363,8 +364,21 @@ function init() {
   week();
 }
 
+// The start and next buttons sit in the same place and take turns, so the second tap of a double tap (toddlers!)
+// lands on whatever the first one brought up. Those two buttons wait half a second after the screen changes.
+// (Not the clock time: a clock set back would leave them dead.)
+let movedAt = -1000;
+const settled = () => performance.now() - movedAt > 500;
+
+// The screen stays on while brushing. The browser lets go of the lock whenever the app is left, so it's asked for
+// again on the way back.
+function stayAwake() {
+  if (!on || document.hidden || (lock && !lock.released)) return;
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if (on && (!lock || lock.released)) lock = l; else l.release(); }, () => {}); } catch (e) {}
+}
+
 function stage(i) {
-  st = i; s0 = Date.now();
+  st = i; s0 = Date.now(); movedAt = performance.now();
   const [z, m] = STAGES[i];
   $('mug').dataset.z = z;
   $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
@@ -411,7 +425,7 @@ function start() {
   stage(0);
   tick();
   timer = setInterval(tick, 250);
-  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch (e) {}
+  stayAwake();
 }
 
 function stop(done) {
@@ -425,6 +439,7 @@ function stop(done) {
   $('prog').style.strokeDashoffset = 100;
   $('btns').hidden = $('other').hidden = false;
   $('ctl').hidden = true;
+  movedAt = performance.now();
   if (done) {
     addStar(); week(); bump('jump');
     const m = `כל הכבוד! צחצחת כמו ${cur.n}!`;
@@ -435,15 +450,15 @@ function stop(done) {
 
 $('sticker').addEventListener('click', () => { if (!cur) show(pick(day)); else { bump('jump'); speak(cur.s); } });
 $('say').addEventListener('click', () => speak(intro(cur)));
-$('go').addEventListener('click', start);
-$('next').addEventListener('click', () => on && to(st + 1));
+$('go').addEventListener('click', () => settled() && start());
+$('next').addEventListener('click', () => on && settled() && to(st + 1));
 $('back').addEventListener('click', () => on && to(Math.max(0, st - 1)));
 $('again').addEventListener('click', () => on && to(0));
 $('pause').addEventListener('click', () => { if (!on) return; hold(!paused); if (!paused) speak(`ממשיכים! ${STAGES[st][1]}`); });
 $('quit').addEventListener('click', () => on && stop(false));
 $('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
 // Left open overnight? Start fresh with the new day's animal.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !on && dayNum(new Date()) !== day) init(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !on && dayNum(new Date()) !== day) init(); stayAwake(); });
 
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
 // to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not

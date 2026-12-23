@@ -39,7 +39,7 @@ It then opens full screen from its lion icon and works without internet.
 
 **Updates:** anything merged to `main` goes live in a minute or two. The installed app shows the new version
 the second time it's opened after that (the first open fetches it in the background). If you change which files
-the app needs, bump `CACHE` in `sw.js` (e.g. `brush-v2`) so old copies are cleared.
+the app needs, bump `CACHE` in `sw.js` (e.g. to `brush-v3`) so old copies are cleared.
 
 ## Changing the animals
 
