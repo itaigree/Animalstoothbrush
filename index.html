@@ -14,7 +14,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<!-- media=print until it has loaded, so a connection that hangs can't hold back the page -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE occasion: a toddler's bedtime game, bright and bouncy, in Hebrew (RTL)
    IDEA a picture-book "animal of the day" sticker you tap to reveal
@@ -213,8 +214,8 @@ const STEP = 30;
 const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-// on = brushing; while paused, pe holds the ms already brushed in the current stage.
-let day = 0, cur = null, timer = 0, on = false, paused = false, pe = 0, st = 0, s0 = 0, lock = null, voice = null, utt = null, openT = 0;
+// on = brushing, since `began`; while paused, pe holds the ms already brushed in the current stage.
+let day = 0, cur = null, timer = 0, on = false, began = 0, paused = false, pe = 0, st = 0, s0 = 0, lock = null, voice = null, utt = null, openT = 0;
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
 // opens, teeth that light up for the current zone, and arrows pointing at them. Built from the look tokens.
@@ -320,10 +321,19 @@ function bump(cls) { const f = $('face'); f.classList.remove('pop', 'jump'); voi
 function stars() { try { return JSON.parse(localStorage.getItem('brushStars')) || {}; } catch (e) { return {}; } }
 function addStar() { const s = stars(); s[day] = (s[day] || 0) + 1; try { localStorage.setItem('brushStars', JSON.stringify(s)); } catch (e) {} }
 
+// The animal swapped in with "another animal", by day: it stays that day's animal after a restart and in the strip.
+function swaps() { try { return JSON.parse(localStorage.getItem('brushSwaps')) || {}; } catch (e) { return {}; } }
+function swap(a) {
+  const s = { ...swaps(), [day]: a.e };
+  for (const n in s) if (n < day - 6) delete s[n]; // the strip goes back a week
+  try { localStorage.setItem('brushSwaps', JSON.stringify(s)); } catch (e) {}
+}
+const animalOf = n => { const e = swaps()[n]; return A.find(a => a.e === e) || pick(n); };
+
 function week() {
   const s = stars(), out = [];
   for (let i = 6; i >= 0; i--) {
-    const n = day - i, a = i ? pick(n) : cur;
+    const n = day - i, a = i ? animalOf(n) : cur;
     const wd = new Date(n * 864e5).toLocaleDateString('he-IL', { weekday: 'narrow', timeZone: 'UTC' });
     out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : 'היום'}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
   }
@@ -416,7 +426,7 @@ function hold(p) {
 
 function start() {
   if (on) return;
-  on = true;
+  on = true; began = Date.now();
   document.body.classList.add('brushing');
   $('sticker').classList.add('turn'); // turn to face you...
   openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
@@ -448,17 +458,21 @@ function stop(done) {
   } else $('hint').textContent = '';
 }
 
-$('sticker').addEventListener('click', () => { if (!cur) show(pick(day)); else { bump('jump'); speak(cur.s); } });
+$('sticker').addEventListener('click', () => { if (!cur) show(animalOf(day)); else if (settled()) { bump('jump'); speak(cur.s); } });
 $('say').addEventListener('click', () => speak(intro(cur)));
 $('go').addEventListener('click', () => settled() && start());
 $('next').addEventListener('click', () => on && settled() && to(st + 1));
 $('back').addEventListener('click', () => on && to(Math.max(0, st - 1)));
 $('again').addEventListener('click', () => on && to(0));
-$('pause').addEventListener('click', () => { if (!on) return; hold(!paused); if (!paused) speak(`ממשיכים! ${STAGES[st][1]}`); });
+$('pause').addEventListener('click', () => { if (!on) return; hold(!paused); if (on && !paused) speak(`ממשיכים! ${STAGES[st][1]}`); });
 $('quit').addEventListener('click', () => on && stop(false));
-$('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); show(a); });
-// Left open overnight? Start fresh with the new day's animal.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !on && dayNum(new Date()) !== day) init(); stayAwake(); });
+$('other').addEventListener('click', () => { let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); swap(a); show(a); });
+// Left open overnight? Start fresh with the new day's animal, also if a brushing was left in the middle (but not
+// one that is really going on past midnight).
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dayNum(new Date()) !== day && !(on && Date.now() - began < 36e5)) { if (on) stop(false); init(); }
+  stayAwake();
+});
 
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
 // to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not
@@ -467,7 +481,7 @@ const VC_NOHE = 'אין בטלפון קול בעברית. מורידים אות�
 const VC_BUSY = 'משהו אחר תופס את הרמקול (שיחה, מוזיקה). סוגרים אותו ומנסים שוב.';
 const VC_CUT = 'הבדיקה נקטעה. לוחצים שוב.';
 const VC_ERR = { 'language-unavailable': VC_NOHE, 'voice-unavailable': VC_NOHE, 'not-allowed': 'הטלפון חסם את הקול. לוחצים שוב על הבדיקה.', 'network': 'הקול הזה צריך אינטרנט, ואין חיבור.', 'audio-busy': VC_BUSY, 'audio-hardware': VC_BUSY, 'interrupted': VC_CUT, 'canceled': VC_CUT };
-let vcLast = 'no test yet';
+let vcLast = 'no test yet', vcU = null; // vcU: the test being read (`utt` moves on when a line of the brushing is said meanwhile)
 const yn = b => b ? 'yes' : 'no';
 function vcInfo() {
   const ss = window.speechSynthesis, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -487,19 +501,21 @@ function vcTest(text, lang) {
   const ss = window.speechSynthesis;
   if (!ss) return vcSay('הדפדפן הזה לא יודע להקריא.');
   const was = ss.paused;
-  let began = false, over = false;
+  let began = false, over = false, u;
+  // Pressing a test again cancels this one: from then on only the new one may write the result.
+  const mine = f => e => { if (vcU === u) f(e); };
   try {
     if (ss.speaking || ss.pending) ss.cancel();
-    const u = utt = new SpeechSynthesisUtterance(text);
+    u = vcU = utt = new SpeechSynthesisUtterance(text);
     u.lang = lang; if (lang === 'he-IL' && voice) u.voice = voice;
-    u.onstart = () => { began = true; vcLast = `${lang}: started`; vcSay('מקריא עכשיו…'); };
-    u.onend = () => { over = true; vcLast = `${lang}: started and finished`; vcSay('הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.'); };
-    u.onerror = e => { over = true; vcLast = `${lang}: error ${e.error}`; vcSay(VC_ERR[e.error] || 'ההקראה של הטלפון נכשלה. מפעילים מחדש את הטלפון ומנסים שוב.'); };
+    u.onstart = mine(() => { began = true; vcLast = `${lang}: started`; vcSay('מקריא עכשיו…'); });
+    u.onend = mine(() => { over = true; vcLast = `${lang}: started and finished`; vcSay('הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.'); });
+    u.onerror = mine(e => { over = true; vcLast = `${lang}: error ${e.error}`; vcSay(VC_ERR[e.error] || 'ההקראה של הטלפון נכשלה. מפעילים מחדש את הטלפון ומנסים שוב.'); });
     vcLast = `${lang}: waiting`; vcSay('בודקים…');
     ss.speak(u);
   } catch (e) { vcLast = `${lang}: ${e}`; return vcSay('הטלפון לא הסכים להקריא.'); }
   setTimeout(() => {
-    if (began || over) return;
+    if (began || over || vcU !== u) return;
     vcLast = `${lang}: no answer after 4 s${was ? ', engine was paused' : ''}`;
     vcSay(`${was ? 'הקול מושהה ותקוע.' : 'הטלפון לא התחיל להקריא.'} לוחצים על "איפוס הקול". אם גם זה לא עוזר, סוגרים את האפליקציה לגמרי (מחליקים אותה למעלה ממסך האפליקציות הפתוחות) ופותחים שוב.`);
   }, 4000);

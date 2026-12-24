@@ -17,10 +17,10 @@ text-to-speech, which may need the Hebrew voice downloaded).
   - **מההתחלה** starts the 2 minutes over from the first stage.
 - The voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
-- **Not this one?** picks a different animal if today's doesn't land.
+- **Not this one?** picks a different animal if today's doesn't land. On that phone it stays the day's animal, in the week strip too.
 - **הקול לא עובד? לבדיקה** (under the week strip) opens a voice check: it reads a test line in Hebrew or English and shows what the phone's speech engine reports, then says what to do (sound muted, Hebrew voice missing, or speech stuck). **העתקת הפרטים** copies the details so you can paste them into a message.
 
-The animal is chosen from the date, so it stays the same all day and is the same on every phone.
+The animal is chosen from the date, so it stays the same all day and is the same on every phone (unless it was swapped there).
 All 38 animals appear once before any repeats, and the same animal never shows up two days in a row.
 
 ## Use it on your phone
