@@ -481,7 +481,7 @@ const VC_NOHE = 'אין בטלפון קול בעברית. מורידים אות�
 const VC_BUSY = 'משהו אחר תופס את הרמקול (שיחה, מוזיקה). סוגרים אותו ומנסים שוב.';
 const VC_CUT = 'הבדיקה נקטעה. לוחצים שוב.';
 const VC_ERR = { 'language-unavailable': VC_NOHE, 'voice-unavailable': VC_NOHE, 'not-allowed': 'הטלפון חסם את הקול. לוחצים שוב על הבדיקה.', 'network': 'הקול הזה צריך אינטרנט, ואין חיבור.', 'audio-busy': VC_BUSY, 'audio-hardware': VC_BUSY, 'interrupted': VC_CUT, 'canceled': VC_CUT };
-let vcLast = 'no test yet';
+let vcLast = 'no test yet', vcU = null; // vcU: the test being read (`utt` moves on when a line of the brushing is said meanwhile)
 const yn = b => b ? 'yes' : 'no';
 function vcInfo() {
   const ss = window.speechSynthesis, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -503,10 +503,10 @@ function vcTest(text, lang) {
   const was = ss.paused;
   let began = false, over = false, u;
   // Pressing a test again cancels this one: from then on only the new one may write the result.
-  const mine = f => e => { if (utt === u) f(e); };
+  const mine = f => e => { if (vcU === u) f(e); };
   try {
     if (ss.speaking || ss.pending) ss.cancel();
-    u = utt = new SpeechSynthesisUtterance(text);
+    u = vcU = utt = new SpeechSynthesisUtterance(text);
     u.lang = lang; if (lang === 'he-IL' && voice) u.voice = voice;
     u.onstart = mine(() => { began = true; vcLast = `${lang}: started`; vcSay('מקריא עכשיו…'); });
     u.onend = mine(() => { over = true; vcLast = `${lang}: started and finished`; vcSay('הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.'); });
@@ -515,7 +515,7 @@ function vcTest(text, lang) {
     ss.speak(u);
   } catch (e) { vcLast = `${lang}: ${e}`; return vcSay('הטלפון לא הסכים להקריא.'); }
   setTimeout(() => {
-    if (began || over || utt !== u) return;
+    if (began || over || vcU !== u) return;
     vcLast = `${lang}: no answer after 4 s${was ? ', engine was paused' : ''}`;
     vcSay(`${was ? 'הקול מושהה ותקוע.' : 'הטלפון לא התחיל להקריא.'} לוחצים על "איפוס הקול". אם גם זה לא עוזר, סוגרים את האפליקציה לגמרי (מחליקים אותה למעלה ממסך האפליקציות הפתוחות) ופותחים שוב.`);
   }, 4000);
