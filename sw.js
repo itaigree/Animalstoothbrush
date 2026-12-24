@@ -5,7 +5,7 @@ const CACHE = 'brush-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 
@@ -22,9 +22,11 @@ self.addEventListener('fetch', e => {
   // This app's own files are kept and looked up without the query string: a link with one (?fbclid=...) opens the
   // same page, and a copy of its own would never be refreshed. Google Fonts requests differ by theirs.
   const url = new URL(req.url);
-  const key = url.origin === self.location.origin ? url.origin + url.pathname : req;
+  const own = url.origin === self.location.origin;
+  const key = own ? url.origin + url.pathname : req;
   // Network copy, saved for next time. Opaque = Google Fonts files, cached too so the font works offline.
-  const net = fetch(req).then(async res => {
+  // no-cache = ask the server: the browser's own copy (GitHub Pages lets it live 10 minutes) may be the old version.
+  const net = fetch(req, own ? { cache: 'no-cache' } : {}).then(async res => {
     if (res.ok || res.type === 'opaque') await (await caches.open(CACHE)).put(key, res.clone());
     return res;
   });
