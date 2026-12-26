@@ -220,6 +220,7 @@ body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing move
 <script>
 {
 // [emoji, name, sound, what to do, colour, look]. Adding or removing animals reshuffles the calendar.
+// The sound is also said while brushing, right before "now the front!", so it can't be a direction ("up!").
 // look = "drawing tokens;head colour;muzzle colour". Tokens: ears (round biground smallround pointy long horse side cow big bump floppy),
 // extras (mane wool horns ossi comb spikes fin spout antennae spots inkspots stripes bands face patches trunk bigeyes inkears whisk),
 // nose (nose dots pig beak), teeth (sharp buck).
@@ -242,7 +243,7 @@ const A = [
   ["🐻","דוב","הממממ!","דובים אוהבים דבש! תגיד הממממ, ואז נצחצח את הדבש מהשיניים.","#b9814f","round nose;#9b6a3f;#e3c39d"],
   ["🐺","זאב","אוווווו!","תיילל לירח. אוווווו! ואז נצחצח שיני זאב.","#8fa6bf","pointy nose sharp;#8fa6bf;#eef2f6"],
   ["🦛","היפופוטם","אהההה!","תפתח את פה ההיפופוטם הכי גדול בעולם!","#b9a3d6","smallround dots;#b39ad3;#d8c8ec"],
-  ["🦒","ג'ירפה","למעלה!","תתמתח גבוה גבוה כמו ג'ירפה, ונצחצח את השיניים למעלה.","#f5c242","horse ossi spots dots;#f5c242;#fbe3a0"],
+  ["🦒","ג'ירפה","צוואר ארוך!","תתמתח גבוה גבוה כמו ג'ירפה, ונצחצח את השיניים למעלה.","#f5c242","horse ossi spots dots;#f5c242;#fbe3a0"],
   ["🦍","גורילה","או או!","תתופף על החזה כמו גורילה חזקה. שיניים חזקות!","#9a9aab","side face nose;#4a4a57;#8a8296"],
   ["🐧","פינגווין","דידוי דידוי!","תדדה לכיור כמו פינגווין. דידוי, דידוי!","#7ec8f0","face beak;#2b2f3a;#ffffff"],
   ["🦉","ינשוף","הו הו!","תעשה עיניים גדולות של ינשוף בזמן שמצחצחים. הו הו!","#c99f63","pointy beak bigeyes;#c99f63;#f3e2c4"],

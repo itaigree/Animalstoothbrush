@@ -57,4 +57,6 @@ on a computer isn't counted, and neither is opening the app offline.
 ## Changing the animals
 
 Edit the `A` list near the top of the `<script>` in `index.html`. Each line is
-`[emoji, name, sound, what to do, colour]`. Adding or removing animals reshuffles the calendar.
+`[emoji, name, sound, what to do, colour, look]` (the comment above the list explains the look). Adding or removing
+animals reshuffles the calendar. The sound is also said while brushing, right before "now the front!", so don't use a
+direction like "up!".
