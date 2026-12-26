@@ -384,7 +384,8 @@ const findVoice = () => {
 };
 // When the voice is missing or fails, the screen looks as if all is well. So the animal's screen gets one quiet button
 // that opens the voice check with the answer in it: until it is pressed, once per opening of the app, and not while
-// brushing. It goes away by itself when a line does start or a Hebrew voice turns up.
+// brushing or in the finish. It goes away by itself: after a line that failed, when one does start; with no Hebrew voice
+// (the phone may read a line all the same, in another voice or in silence), only when one turns up.
 const lost = () => noHe || /^(language|voice)-unavailable$/.test(fault);
 function notice() {
   $('mute').hidden = asked || !cur || on || fin || !(noHe || fault);
@@ -636,6 +637,8 @@ function stop(done) {
 // its mouth shut in a shining grin, and gets one big star, which then lands in today's cell. The star is saved first.
 function finish() {
   const m = `כל הכבוד! צחצחת כמו ${cur.n}!`, then = (ms, f) => { fin = setTimeout(f, ms); };
+  // Before the praise is said: if the voice fails there, `fin` has to be set already (see notice).
+  then(900, () => { $('star').hidden = false; then(2900, () => { fly(); then(700, () => { $('star').hidden = true; week(); $('week').querySelector('.today i').classList.add('pop'); then(500, home); }); }); });
   addStar();
   document.body.classList.add('fin');
   if (held) $('sticker').focus({ preventScroll: true });
@@ -646,7 +649,6 @@ function finish() {
   movedAt = performance.now();
   poke();
   speak(m, true);
-  then(900, () => { $('star').hidden = false; then(2900, () => { fly(); then(700, () => { $('star').hidden = true; week(); $('week').querySelector('.today i').classList.add('pop'); then(500, home); }); }); });
 }
 // The star flies to today's cell, or fades when the week is off the screen. With reduced motion it just stays till the end.
 function fly() {
