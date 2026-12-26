@@ -505,6 +505,12 @@ function init() {
 let movedAt = -1000;
 const settled = () => performance.now() - movedAt > 500;
 
+// Whether to show the focus ring when the app itself moves the focus (browsers that can't be told decide alone): with a
+// keyboard, not with a finger or a mouse. Before the first touch or key, a computer gets it and a touch screen doesn't.
+let showRing = matchMedia('(hover:hover)').matches;
+addEventListener('pointerdown', () => { showRing = false; }, true);
+addEventListener('keydown', () => { showRing = true; }, true);
+
 // The screen stays on while the brushing runs and through the finish, but not while it is paused: a phone put down then
 // dims and locks as usual. The browser lets go of the lock whenever the app is left, so it's asked for again on the way back.
 const lively = () => (on && !paused) || fin;
@@ -625,7 +631,7 @@ function reopen() {
   mark(true);
   tick();
   gone = s.at; keep(gone);
-  $('next').focus({ focusVisible: matchMedia('(hover:hover)').matches }); // on a touch screen without the ring, if the browser can
+  $('next').focus({ focusVisible: showRing });
 }
 
 function stop(done) {
@@ -646,7 +652,7 @@ function finish() {
   then(900, () => { $('star').hidden = false; then(2900, () => { fly(); then(700, () => { $('star').hidden = true; week(); $('week').querySelector('.today i').classList.add('pop'); then(500, home); }); }); });
   addStar();
   document.body.classList.add('fin');
-  if (held) $('sticker').focus({ preventScroll: true });
+  if (held) $('sticker').focus({ preventScroll: true, focusVisible: showRing });
   clearTimeout(openT);
   $('mug').classList.add('open'); $('mug').dataset.z = 'all-s';
   $('prog').style.strokeDashoffset = 0;
@@ -677,7 +683,7 @@ function home() {
   $('btns').hidden = $('other').hidden = false;
   $('ctl').hidden = $('quit').hidden = true;
   movedAt = performance.now();
-  if (move) $('go').focus({ preventScroll: true });
+  if (move) $('go').focus({ preventScroll: true, focusVisible: showRing });
   week();
   notice();
 }
