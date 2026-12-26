@@ -586,7 +586,10 @@ function mark(p) {
   document.body.classList.toggle('paused', p);
 }
 function resume() { hold(false); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
-function away() { if (on && !paused) hold(true); else if (on) keep(); }
+// How long a brushing waits for whoever left the app, whether the phone kept the page or dropped it; and since when.
+const KEEP = 6e5;
+let gone = 0;
+function away() { gone = Date.now(); if (on && !paused) hold(true); else if (on) keep(); }
 
 // The brushing screen, for a new brushing and for one picked up again.
 function enter() {
@@ -609,19 +612,19 @@ function start() {
   tick();
   timer = setInterval(beat, 250);
 }
-// The app was closed or reloaded in the middle: within ten minutes, on the same day, it opens on the paused brushing,
+// The app was closed or reloaded in the middle: within KEEP, on the same day, it opens on the paused brushing,
 // where the buttons already offer to go on, to start over and to leave. Anything odd in what was kept is left alone.
 function reopen() {
   const s = kept(), whole = Number.isInteger;
   if (!s || s.day !== day || !whole(s.st) || !STAGES[s.st] || !whole(s.ms) || s.ms < 0 || s.ms >= STEP * 1000) return;
-  if (!(Date.now() - s.at >= 0 && Date.now() - s.at < 6e5)) return;
+  if (!(Date.now() - s.at >= 0 && Date.now() - s.at < KEEP)) return;
   dress(animalOf(day));
   enter();
   pose(s.st);
   pe = s.ms; far = whole(s.far) ? Math.min(STAGES.length, Math.max(st, s.far)) : st;
   mark(true);
   tick();
-  keep(s.at);
+  gone = s.at; keep(gone);
   $('next').focus({ focusVisible: matchMedia('(hover:hover)').matches }); // on a touch screen without the ring, if the browser can
 }
 
@@ -694,6 +697,7 @@ $('other').addEventListener('click', () => { if (!settled()) return; let a; do a
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { clearTimeout(wait); return away(); } // a line that waits while the app is away proves nothing
   letGo();
+  if (on && Date.now() - gone >= KEEP) stop(false);
   // Left open overnight? Start fresh with the new day's animal, also if a brushing was left in the middle (but not
   // one that is really going on past midnight).
   if (dayNum(new Date()) !== day && !(on && Date.now() - began < 36e5)) { if (on) stop(false); if (fin) home(); init(); }

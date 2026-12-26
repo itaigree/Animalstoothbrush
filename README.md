@@ -16,7 +16,7 @@ text-to-speech, which may need the Hebrew voice downloaded; the app shows how).
   - **⏸ and the time left** pauses: the clock, ring and voice stop. While paused, the big button reads **ממשיכים** and goes on from the same second (so does the small ▶), and **יציאה מהצחצוח** ends the brushing without a star.
   - **מההתחלה** starts the 2 minutes over from the first stage.
   - Leaving the app (a call, a message, a locked phone) pauses the brushing too, and so does opening the voice check. It stays paused until you go on.
-  - If the app is closed or reloaded in the middle, opening it again within ten minutes on the same day brings back the paused brushing, with the same animal, stage and time (kept on that device only). With the app open in two windows, the brushing goes on in the one opened last.
+  - A brushing you left waits ten minutes: come back by then and it's there, paused, with the same animal, stage and time. After that it's over, without a star. This also holds when the app was closed or reloaded in the middle, as long as it's opened again on the same day (the brushing is kept on that device only). With the app open in two windows, the brushing goes on in the one opened last.
 - The voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land. On that phone it stays the day's animal, in the week strip too.
