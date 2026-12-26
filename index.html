@@ -405,15 +405,15 @@ const sayable = s => s.replace(PE, '$1$2\u05E4\u05BC\u05B6\u05D4');
 const talking = () => performance.now() < busy;
 function speak(s, whole) {
   clearTimeout(wait);
-  const hold = () => { busy = whole ? performance.now() + (ends ? 20000 : 4500 + 220 * s.length) : 0; };
-  hold();
+  const claim = () => { busy = whole ? performance.now() + (ends ? 20000 : 4500 + 220 * s.length) : 0; };
+  claim();
   try {
     const ss = speechSynthesis;
     if (ss.speaking || ss.pending) ss.cancel();
     ss.resume();
     if (!voice) findVoice();
     const u = utt = new SpeechSynthesisUtterance(sayable(s)); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
-    u.onstart = () => { if (utt === u) { hold(); heard(); } };
+    u.onstart = () => { if (utt === u) { claim(); heard(); } };
     u.onend = () => { ends = true; if (utt === u) { busy = 0; heard(); } };
     // Every line that makes way for the next one ends in "interrupted" or "canceled".
     u.onerror = e => { if (utt === u) { busy = 0; clearTimeout(wait); if (!/^(interrupted|canceled)$/.test(e.error)) trouble(e.error || 'failed'); } };
@@ -510,6 +510,7 @@ function stayAwake() {
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if ((on || fin) && (!lock || lock.released)) lock = l; else l.release(); }, () => {}); } catch (e) {}
 }
 
+// The picture and the words of stage i; stage(i) also starts its clock and says it.
 function pose(i) {
   st = i;
   const [z, m] = STAGES[i];
