@@ -505,12 +505,14 @@ function init() {
 let movedAt = -1000;
 const settled = () => performance.now() - movedAt > 500;
 
-// The screen stays on while brushing. The browser lets go of the lock whenever the app is left, so it's asked for
-// again on the way back.
+// The screen stays on while the brushing runs and through the finish, but not while it is paused: a phone put down then
+// dims and locks as usual. The browser lets go of the lock whenever the app is left, so it's asked for again on the way back.
+const lively = () => (on && !paused) || fin;
 function stayAwake() {
-  if (!(on || fin) || document.hidden || (lock && !lock.released)) return;
-  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if ((on || fin) && (!lock || lock.released)) lock = l; else l.release(); }, () => {}); } catch (e) {}
+  if (!lively() || document.hidden || (lock && !lock.released)) return;
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if (lively() && (!lock || lock.released)) lock = l; else l.release(); }, () => {}); } catch (e) {}
 }
+function letSleep() { try { lock && lock.release(); } catch (e) {} lock = null; }
 
 // The picture and the words of stage i; stage(i) also starts its clock and says it.
 function pose(i) {
@@ -577,13 +579,13 @@ function hold(p) {
   } else { s0 = Date.now() - pe; told = due(pe / 1000); timer = setInterval(beat, 250); }
   mark(p);
   tick();
-  if (p) keep();
+  if (p) { letSleep(); keep(); } else stayAwake();
 }
 function mark(p) {
   paused = p; movedAt = performance.now();
   document.body.classList.toggle('paused', p);
 }
-function resume() { hold(false); stayAwake(); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
+function resume() { hold(false); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
 function away() { if (on && !paused) hold(true); else if (on) keep(); }
 
 // The brushing screen, for a new brushing and for one picked up again.
@@ -597,11 +599,11 @@ function enter() {
   $('ctl').hidden = $('quit').hidden = false;
   if (f) $('next').focus();
   notice();
-  stayAwake();
 }
 function start() {
   if (on || fin) return;
   enter();
+  stayAwake();
   far = 0;
   stage(0);
   tick();
@@ -667,8 +669,7 @@ function home() {
   $('mug').classList.remove('open');
   $('star').hidden = true;
   if (flight) flight.cancel(); flight = null;
-  try { lock && lock.release(); } catch (e) {}
-  lock = null;
+  letSleep();
   $('prog').style.strokeDashoffset = 100;
   $('btns').hidden = $('other').hidden = false;
   $('ctl').hidden = $('quit').hidden = true;
