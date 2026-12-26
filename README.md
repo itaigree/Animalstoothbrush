@@ -20,7 +20,7 @@ text-to-speech, which may need the Hebrew voice downloaded; the app shows how).
 - The voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land. On that phone it stays the day's animal, in the week strip too.
-- If the phone has no Hebrew voice, or a line fails or doesn't start within four seconds, a button under the animal says so (**לא נמצא קול בעברית. מה עושים?** or **נראה שהקול לא עובד. מה עושים?**) and opens the voice check with the answer in it. It shows once per opening of the app, not while brushing, and goes away by itself if the voice does start. It can't notice a muted phone.
+- If the phone has no Hebrew voice, or a line fails or doesn't start within four seconds, a button under the animal says so (**לא נמצא קול בעברית. מה עושים?** or **נראה שהקול לא עובד. מה עושים?**) and opens the voice check with the answer in it. It shows once per opening of the app, not while brushing, and goes away by itself if the voice does start or a Hebrew one turns up. It can't notice a muted phone.
 - **הקול לא עובד? לבדיקה** (under the week strip) opens a voice check: it reads a test line in Hebrew or English and shows what the phone's speech engine reports, then says what to do (sound muted, Hebrew voice missing, or speech stuck). For a missing Hebrew voice it lists the steps for the phone at hand, iPhone or Android. **העתקת הפרטים** copies the details so you can paste them into a message.
 
 The animal is chosen from the date, so it stays the same all day and is the same on every phone (unless it was swapped there).
