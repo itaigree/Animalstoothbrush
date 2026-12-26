@@ -95,7 +95,13 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 #star svg{display:block;width:100%;overflow:visible}
 #star .rim{fill:none;stroke:#fff;stroke-width:15;stroke-linejoin:round}
 #star .gold{fill:#ffc629;stroke:#24190d;stroke-width:5;stroke-linejoin:round}
-.fin .ctl,.fin #quit{visibility:hidden}
+.fin .ctl{visibility:hidden}
+/* While brushing the parent reads from arm's length: the date and the action line, done with by now, make room for a
+   large instruction and a large clock */
+.brushing #date,.brushing #act{display:none}
+.brushing #name{font-size:28px}
+.brushing #hint{font-size:clamp(24px,7vw,32px);line-height:1.25;text-wrap:balance}
+@media (max-height:600px) and (orientation:portrait){.brushing .sticker{width:min(64vw,31vh)}} /* the smallest phones */
 /* While brushing: one big "next" button, and a row of three small ones (back, pause + time left, start over) */
 .ctl{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .ctl button{border-radius:999px;border:3px solid var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-family:var(--font);line-height:1}
@@ -109,9 +115,11 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 .sub button{flex:1 1 0;min-height:46px;padding:0 6px;gap:5px;border-width:2.5px;background:var(--soft);color:var(--ink);font-weight:600;font-size:clamp(14px,4.3vw,16px)}
 .ctl svg{flex:none}
 .sub button:disabled{opacity:.35;cursor:default}
-#pause{font-variant-numeric:tabular-nums}
+#pause{flex:0 0 max(92px,31%);font-variant-numeric:tabular-nums}
+#left{font-size:24px}
 /* .i-pause shows while the brushing runs, .i-play while it is paused */
 .i-play,.paused .i-pause{display:none}
+body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing moves at a pause */
 .paused .i-play{display:inline}
 .paused #pause{background:var(--edge)}
 .paused #left{animation:blink 1s steps(1) infinite}
@@ -195,7 +203,7 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
   <div id="vcHow" hidden>
     <div id="howApple"><h3>באייפון ובאייפד</h3><ol>
       <li>פותחים את ההגדרות של הטלפון ונכנסים ל"נגישות".</li>
-      <li>נכנסים למסך של ההקראה בקול (באנגלית: Read &amp; Speak), ומשם לרשימת הקולות.</li>
+      <li>נכנסים למסך של ההקראה בקול (באנגלית: <span lang="en">Read &amp; Speak</span>), ומשם לרשימת הקולות.</li>
       <li>בוחרים בעברית, ואז בקול שרוצים.</li>
       <li>חוזרים לכאן ולוחצים על "בדיקה בעברית".</li>
     </ol></div>
@@ -571,7 +579,6 @@ function hold(p) {
 function mark(p) {
   paused = p; movedAt = performance.now();
   document.body.classList.toggle('paused', p);
-  $('quit').hidden = !p;
 }
 function resume() { hold(false); stayAwake(); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
 function away() { if (on && !paused) hold(true); else if (on) keep(); }
@@ -584,7 +591,7 @@ function enter() {
   openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
   const f = $('btns').contains(document.activeElement);
   $('btns').hidden = $('other').hidden = true;
-  $('ctl').hidden = false;
+  $('ctl').hidden = $('quit').hidden = false;
   if (f) $('next').focus();
   notice();
   stayAwake();
