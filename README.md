@@ -9,8 +9,8 @@ text-to-speech, which may need the Hebrew voice downloaded).
 ## How it works
 
 - **Tap the "?" circle** to reveal today's animal. The phone reads it out loud ("Let's brush our teeth like a lion! Open your mouth super wide and ROAR!").
-- **Tap the animal again** and it makes its sound.
-- **Brush 2 min** starts the brushing. The animal turns to face you (a drawn face, not the emoji) and goes through four stages, 30 seconds each, with spoken cues: top teeth with the mouth open, bottom teeth with the mouth open, then top and bottom teeth with the mouth closed in a big grin. An arrow points at the teeth to brush and they light up. A ring around the animal fills up as time passes, and the screen stays on while it runs. Finishing earns a star. While brushing:
+- **Tap the animal again** and it makes its sound. While brushing it also wriggles, and it leaves the sound out as long as an instruction is being read.
+- **Brush 2 min** starts the brushing. The animal turns to face you (a drawn face, not the emoji) and goes through four stages, 30 seconds each, with spoken cues: top teeth with the mouth open, bottom teeth with the mouth open, then top and bottom teeth with the mouth closed in a big grin. An arrow points at the teeth to brush and they light up. Every ten seconds they move along the row (one side, the front, the other side), and the animal makes its sound and says where to brush now ("ROAR! Now the front!"). The last stage ends with a short count: "a little more! three, two, one!". A ring around the animal fills up as time passes, and the screen stays on while it runs. Finishing earns a star. While brushing:
   - **הבא** (the big button) skips to the next stage as soon as you're done with one.
   - **אחורה** goes back one stage and starts it again.
   - **⏸ and the time left** pauses: the clock, ring and voice stop until you press it again (▶). While paused, **יציאה מהצחצוח** ends the brushing without a star.
