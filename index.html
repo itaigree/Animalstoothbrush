@@ -110,12 +110,15 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
 .ctl svg{flex:none}
 .sub button:disabled{opacity:.35;cursor:default}
 #pause{font-variant-numeric:tabular-nums}
+/* .i-pause shows while the brushing runs, .i-play while it is paused */
 .i-play,.paused .i-pause{display:none}
 .paused .i-play{display:inline}
 .paused #pause{background:var(--edge)}
 .paused #left{animation:blink 1s steps(1) infinite}
-.paused .bob,body.paused .mug .t{animation-play-state:paused}
+.paused .bob{animation-play-state:paused}
+.paused .mug .t{animation:none!important} /* lit and still */
 @keyframes blink{50%{opacity:.25}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 .arw path{fill:#fff;stroke:#24190d;stroke-width:4.5;stroke-linejoin:round}
 .bob{animation:bob .45s ease-in-out infinite alternate}
@@ -169,10 +172,10 @@ footer p{margin:0 0 6px;font-size:14px;opacity:.75}
       <button id="go">צחצוח 2 דקות</button>
     </div>
     <div id="ctl" class="ctl" hidden>
-      <button id="next">הבא<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="next"><span class="i-pause">הבא</span><span class="i-play">ממשיכים</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path class="i-pause" d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg></button>
       <div class="sub">
         <button id="back"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>אחורה</button>
-        <button id="pause" aria-label="הפסקה"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg><span id="left">2:00</span></button>
+        <button id="pause"><span class="vh i-pause">הפסקה</span><span class="vh i-play">המשך</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg><span id="left">2:00</span></button>
         <button id="again"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 13.5a7.5 7.5 0 1 0 2.2-6.3L3.5 10.2M3.5 4.5v5.7h5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>מההתחלה</button>
       </div>
     </div>
@@ -263,10 +266,11 @@ const root = document.documentElement;
 // on = brushing, since `began`; while paused, pe holds the ms already brushed in the current stage.
 // told = the second whose line (see due) was already said in this stage; busy = until when a line must not be cut off;
 // ends = the phone's voice has reported the end of a line. far = how many stages have run ten seconds in this brushing;
-// those are open to a tap on "next". fin = the timer that carries the finish on, 0 when there is none. held = the focus was on one of the brushing's buttons.
+// those are open to a tap on "next". id, saved: the brushing kept on the device (see keep). fin = the timer that
+// carries the finish on, 0 when there is none. held = the focus was on one of the brushing's buttons.
 // Trouble with the voice (see notice): noHe = the phone lists voices and none is Hebrew; fault = why the last line
 // wasn't read; wait = the timer for a line that doesn't start; slow = a line did start after that timer; asked = told.
-let day = 0, cur = null, timer = 0, on = false, began = 0, paused = false, pe = 0, st = 0, s0 = 0, told = 0, lock = null, voice = null, utt = null, busy = 0, ends = false, openT = 0, far = 0, fin = 0, flight = null, held = false, noT = 0;
+let day = 0, cur = null, timer = 0, on = false, began = 0, paused = false, pe = 0, st = 0, s0 = 0, told = 0, lock = null, voice = null, utt = null, busy = 0, ends = false, openT = 0, far = 0, id = '', saved = false, fin = 0, flight = null, held = false, noT = 0;
 let noHe = false, fault = '', wait = 0, slow = false, asked = false;
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
@@ -416,6 +420,17 @@ function bump(cls) { const f = $('face'); f.classList.remove('pop', 'jump'); voi
 function stars() { try { return JSON.parse(localStorage.getItem('brushStars')) || {}; } catch (e) { return {}; } }
 function addStar() { const s = stars(); s[day] = (s[day] || 0) + 1; try { localStorage.setItem('brushStars', JSON.stringify(s)); } catch (e) {} }
 
+// The brushing going on is kept on the device, so that a reload, or a phone that drops the page, doesn't lose it: at
+// every stage, at a pause and when the app is left. It belongs to the window that opened it last, known by its id: a
+// window that finds another id there, or nothing, lets its own copy go, and one brushing never earns two stars.
+function kept() { try { const s = JSON.parse(localStorage.getItem('brushNow')); return s && typeof s === 'object' ? s : null; } catch (e) { return null; } }
+const ours = () => { const s = kept(); return !saved || (!!s && s.id === id); }; // (not saved: the device keeps nothing)
+function keep(at) {
+  if (saved && !ours()) return;
+  try { localStorage.setItem('brushNow', JSON.stringify({ id, day, st, ms: Math.max(0, paused ? pe : Date.now() - s0), far, at: at || Date.now() })); saved = true; } catch (e) {}
+}
+function forget() { if (saved && ours()) try { localStorage.removeItem('brushNow'); } catch (e) {} saved = false; }
+
 // The animal swapped in with "another animal", by day: it stays that day's animal after a restart and in the strip.
 function swaps() { try { return JSON.parse(localStorage.getItem('brushSwaps')) || {}; } catch (e) { return {}; } }
 function swap(a) {
@@ -435,7 +450,7 @@ function week() {
   $('week').innerHTML = out.join('');
 }
 
-function show(a) {
+function dress(a) {
   cur = a;
   root.style.setProperty('--c', a.c);
   $('sticker').classList.remove('wait');
@@ -448,10 +463,13 @@ function show(a) {
   $('act').textContent = a.t;
   $('info').hidden = $('btns').hidden = $('other').hidden = false;
   $('hint').textContent = '';
-  movedAt = performance.now();
-  bump('pop');
   week();
   notice();
+}
+function show(a) {
+  dress(a);
+  movedAt = performance.now();
+  bump('pop');
   speak(intro(a));
 }
 
@@ -484,13 +502,19 @@ function stayAwake() {
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if ((on || fin) && (!lock || lock.released)) lock = l; else l.release(); }, () => {}); } catch (e) {}
 }
 
-function stage(i) {
-  st = i; s0 = Date.now(); movedAt = performance.now(); told = 0;
+function pose(i) {
+  st = i;
   const [z, m] = STAGES[i];
   $('mug').dataset.z = z;
   $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
   if (!i && document.activeElement === $('back')) $('next').focus();
   $('back').disabled = !i;
+  return m;
+}
+function stage(i) {
+  const m = pose(i);
+  s0 = Date.now(); movedAt = performance.now(); told = 0;
+  keep();
   speak(i ? m : `מצחצחים כמו ${cur.n}! ${m}`, true);
 }
 
@@ -514,15 +538,15 @@ function to(i) {
 
 function tick() {
   const e = (paused ? pe : Date.now() - s0) / 1000;
+  if (e >= PART) far = Math.max(far, st + 1);
   if (e >= STEP) return to(st + 1);
   const p = Math.max(0, Math.floor(e / PART));
   $('mug').dataset.p = p;
   $('mug').querySelector('.arw').style.transform = aim(STAGES[st][0], p, cur);
   $('prog').style.strokeDashoffset = 100 - (st + e / STEP) / STAGES.length * 100;
-  if (e >= PART) far = Math.max(far, st + 1);
-  const n = $('next');
-  n.style.setProperty('--f', (far > st ? 100 : Math.max(0, e / PART * 100)) + '%');
-  if (far > st) n.removeAttribute('aria-disabled'); else n.setAttribute('aria-disabled', 'true');
+  const n = $('next'), ready = paused || far > st;
+  n.style.setProperty('--f', (ready ? 100 : Math.max(0, e / PART * 100)) + '%');
+  if (ready) n.removeAttribute('aria-disabled'); else n.setAttribute('aria-disabled', 'true');
   const left = Math.max(0, Math.ceil((STAGES.length - st) * STEP - e));
   $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 }
@@ -532,22 +556,29 @@ const beat = () => { tick(); if (on && !paused) tell(); };
 // A tap on "next" that comes too early: the button shakes its head.
 function nudge() { const n = $('next'); n.classList.remove('no'); void n.offsetWidth; n.classList.add('no'); clearTimeout(noT); noT = setTimeout(() => n.classList.remove('no'), 400); }
 
-// Pause: the clock, the ring and the arrow stop and the voice goes quiet until the same button is pressed again.
+// Pause: the clock, the ring and the arrow stop and the voice goes quiet, until "go on" (the big button) or the same
+// small one is pressed. Leaving the app and opening the voice check pause it too, and it stays paused after them.
 function hold(p) {
   if (p) {
     tick(); if (!on) return; // catch up first, in case this stage (or the last one) had just run out
-    pe = Date.now() - s0; clearInterval(timer); timer = 0;
+    pe = Math.min(STEP * 1000 - 1, Date.now() - s0); clearInterval(timer); timer = 0;
     hush();
   } else { s0 = Date.now() - pe; told = due(pe / 1000); timer = setInterval(beat, 250); }
-  paused = p;
+  mark(p);
+  tick();
+  if (p) keep();
+}
+function mark(p) {
+  paused = p; movedAt = performance.now();
   document.body.classList.toggle('paused', p);
-  $('pause').setAttribute('aria-label', p ? 'המשך' : 'הפסקה');
   $('quit').hidden = !p;
 }
+function resume() { hold(false); stayAwake(); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
+function away() { if (on && !paused) hold(true); else if (on) keep(); }
 
-function start() {
-  if (on || fin) return;
-  on = true; began = Date.now(); far = 0;
+// The brushing screen, for a new brushing and for one picked up again.
+function enter() {
+  on = true; began = Date.now(); id = began + '-' + Math.random(); saved = false;
   document.body.classList.add('brushing');
   $('sticker').classList.add('turn'); // turn to face you...
   openT = setTimeout(() => $('mug').classList.add('open'), 750); // ...then open wide
@@ -556,18 +587,40 @@ function start() {
   $('ctl').hidden = false;
   if (f) $('next').focus();
   notice();
+  stayAwake();
+}
+function start() {
+  if (on || fin) return;
+  enter();
+  far = 0;
   stage(0);
   tick();
   timer = setInterval(beat, 250);
-  stayAwake();
+}
+// The app was closed or reloaded in the middle: within ten minutes, on the same day, it opens on the paused brushing,
+// where the buttons already offer to go on, to start over and to leave. Anything odd in what was kept is left alone.
+function reopen() {
+  const s = kept(), whole = Number.isInteger;
+  if (!s || s.day !== day || !whole(s.st) || !STAGES[s.st] || !whole(s.ms) || s.ms < 0 || s.ms >= STEP * 1000) return;
+  if (!(Date.now() - s.at >= 0 && Date.now() - s.at < 6e5)) return;
+  dress(animalOf(day));
+  enter();
+  pose(s.st);
+  pe = s.ms; far = whole(s.far) ? Math.min(STAGES.length, Math.max(st, s.far)) : st;
+  mark(true);
+  tick();
+  keep(s.at);
+  $('next').focus({ focusVisible: matchMedia('(hover:hover)').matches }); // on a touch screen without the ring, if the browser can
 }
 
 function stop(done) {
   const f = document.activeElement;
   held = $('ctl').contains(f) || f === $('quit');
-  if (paused) hold(false);
+  const star = done && ours();
+  forget();
+  mark(false);
   clearInterval(timer); timer = 0; on = false;
-  if (done) finish(); else { $('hint').textContent = ''; home(); }
+  if (star) finish(); else { $('hint').textContent = ''; home(); }
 }
 
 // The end of a brushing, made for a child who can't read, about five seconds long: the animal still faces them, with
@@ -617,19 +670,26 @@ function home() {
 $('sticker').addEventListener('click', () => { if (!cur) show(animalOf(day)); else if (settled()) { const b = on || fin; if (b) poke(); else bump('jump'); if (!b || !talking()) speak(cur.s); } });
 $('say').addEventListener('click', () => settled() && speak(intro(cur)));
 $('go').addEventListener('click', () => settled() && start());
-$('next').addEventListener('click', () => { if (!on) return; if (far <= st) nudge(); else if (settled()) to(st + 1); });
+$('next').addEventListener('click', () => {
+  if (!on) return;
+  if (paused) { if (settled()) resume(); } else if (far <= st) nudge(); else if (settled()) to(st + 1);
+});
 $('back').addEventListener('click', () => on && to(Math.max(0, st - 1)));
-$('again').addEventListener('click', () => { if (on) { far = 0; to(0); } });
-$('pause').addEventListener('click', () => { if (!on) return; hold(!paused); if (on && !paused) speak(`ממשיכים! ${STAGES[st][1]}`, true); });
+$('again').addEventListener('click', () => { if (!on) return; if (paused) hold(false); far = 0; to(0); });
+$('pause').addEventListener('click', () => { if (!on) return; if (paused) resume(); else hold(true); });
 $('quit').addEventListener('click', () => on && stop(false));
 $('other').addEventListener('click', () => { if (!settled()) return; let a; do a = A[Math.floor(Math.random() * A.length)]; while (a === cur); swap(a); show(a); });
-// Left open overnight? Start fresh with the new day's animal, also if a brushing was left in the middle (but not
-// one that is really going on past midnight).
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) clearTimeout(wait); // a line that waits while the app is away proves nothing
-  if (!document.hidden && dayNum(new Date()) !== day && !(on && Date.now() - began < 36e5)) { if (on) stop(false); if (fin) home(); init(); }
+  if (document.hidden) { clearTimeout(wait); return away(); } // a line that waits while the app is away proves nothing
+  letGo();
+  // Left open overnight? Start fresh with the new day's animal, also if a brushing was left in the middle (but not
+  // one that is really going on past midnight).
+  if (dayNum(new Date()) !== day && !(on && Date.now() - began < 36e5)) { if (on) stop(false); if (fin) home(); init(); }
   stayAwake();
 });
+addEventListener('pagehide', away);
+function letGo() { if (on && !ours()) stop(false); }
+addEventListener('storage', e => { if (e.key === 'brushNow' || e.key === null) letGo(); });
 
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
 // to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not
@@ -685,7 +745,7 @@ function vcTest(text, lang) {
   }, 4000);
 }
 function vcOpen(m) { vcSay(m); try { $('vc').showModal(); } catch (e) { $('vc').setAttribute('open', ''); } }
-$('vcBtn').addEventListener('click', () => vcOpen('לוחצים על בדיקה ומקשיבים.'));
+$('vcBtn').addEventListener('click', () => { if (on && !paused) hold(true); vcOpen('לוחצים על בדיקה ומקשיבים.'); });
 let led = false; // the voice check was opened with the focus on this button
 $('mute').addEventListener('click', () => {
   asked = true; led = document.activeElement === $('mute');
@@ -704,6 +764,7 @@ $('vcCopy').addEventListener('click', () => {
 });
 $('vcClose').addEventListener('click', () => { try { $('vc').close(); } catch (e) { $('vc').removeAttribute('open'); vcClosed(); } });
 init();
+try { reopen(); } catch (e) {}
 // Installable app + works offline when served over https (GitHub Pages). Does nothing when opened as a file.
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
