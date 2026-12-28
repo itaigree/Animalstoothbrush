@@ -1181,8 +1181,20 @@ if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWor
 </script>
 <script>
 // Visit count: Cloudflare Web Analytics (README, "Visit count"). No cookies, nothing stored on the device.
-// The token is public by design. Loads only on the published site, so local files and copies aren't counted.
+// The token is public by design. Loads only on the published site, so local files and copies aren't counted. Nor are
+// browsers run by a program (the checks made while developing), and devices that opened the app once with ?count=off.
 (function () {
+  var KEY = 'noVisitCount', ask = (location.search.match(/[?&]count=(on|off)(?=&|$)/) || [])[1], off = false;
+  try {
+    if (ask === 'off') localStorage.setItem(KEY, '1'); else if (ask) localStorage.removeItem(KEY);
+    off = !!localStorage.getItem(KEY);
+  } catch (e) {}
+  if (ask) {
+    history.replaceState(null, '', location.pathname); // so that it isn't kept in a bookmark or shared
+    // After the page has been drawn: the message holds it up.
+    setTimeout(function () { alert(off === (ask === 'off') ? (off ? 'מעכשיו הכניסות מהמכשיר הזה לא נספרות.' : 'מעכשיו הכניסות מהמכשיר הזה נספרות.') : 'לא הצליח: הדפדפן לא שומר נתונים.'); }, 300);
+  }
+  if (off || ask === 'off' || navigator.webdriver) return;
   var token = '4864148512d8457ba7273e41117cb49d'; // '' = off
   var host = 'itaigree.github.io';
   if (!token || location.protocol !== 'https:' || location.hostname !== host) return;

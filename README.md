@@ -60,6 +60,16 @@ address, the referrer, the browser and device and the load timings, and nothing 
 The token is at the bottom of `index.html` (it isn't a secret). To turn the count off, set it to `''`. Opening the file
 on a computer isn't counted, and neither is opening the app offline.
 
+Two more kinds of visits are left out, so that the numbers are closer to real people:
+
+- **Your own phone:** open `https://itaigree.github.io/Animalstoothbrush/?count=off` on it once. A message says that the
+  visits from it no longer count; `?count=on` brings them back. If no message shows, the phone still has the old version:
+  open the link again. On an iPhone the app on the home screen keeps its data apart from Safari, so the link doesn't cover it.
+- **Browsers run by a program**, like the ones used to check the app while developing (`navigator.webdriver`). Bots that hide
+  it are still counted; in Cloudflare, add the filter **Exclude Bots: Yes**.
+
+The mark is kept on the device as `noVisitCount`. All the apps on `itaigree.github.io` can read it, but only this one does.
+
 ## Changing the animals
 
 Edit the `A` list near the top of the `<script>` in `index.html`. Each line is
