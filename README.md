@@ -69,7 +69,8 @@ Two more kinds of visits are left out, so that the numbers are closer to real pe
 - **Browsers run by a program**, like the ones used to check the app while developing (`navigator.webdriver`). Bots that hide
   it are still counted; in Cloudflare, add the filter **Exclude Bots: Yes**.
 
-The mark is kept on the device as `noVisitCount`. All the apps on `itaigree.github.io` can read it, but only this one does.
+The mark is kept in the browser as `noVisitCount`. All the apps on `itaigree.github.io` that count visits read it, so opening
+the link here once covers them all: Gra, InTheMiddle, introrgame, SmartLearn, smartask and StockBalance.
 
 ## Changing the animals
 
