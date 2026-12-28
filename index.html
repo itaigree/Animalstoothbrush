@@ -17,13 +17,14 @@
 <!-- media=print until it has loaded, so a connection that hangs can't hold back the page -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
-/* VOICE occasion: a toddler's bedtime game, bright and bouncy, in Hebrew (RTL)
+/* VOICE occasion: a toddler's bedtime game, bright and bouncy, in Hebrew (RTL) and four more languages
    IDEA a picture-book "animal of the day" sticker you tap to reveal
    PICTURE one giant round sticker holding today's animal, ringed by the 2-minute brushing timer
    COLOUR the whole ground takes the animal's own colour (lion gold, frog green, pig pink), dark ink, white sticker edge
-   TYPE Fredoka 700 (has Hebrew) for the shout, Fredoka 500 for the rest
+   TYPE Fredoka 700 (has Hebrew) for the shout, Fredoka 500 for the rest; Baloo Bhaijaan 2 for Arabic
    LAYOUT one screen, one column: title, sticker, name + action, two big buttons, week strip at the bottom; same order everywhere */
 :root{color-scheme:light dark;--c:#ffc83d;--bg:light-dark(color-mix(in srgb,var(--c) 32%,#fff),color-mix(in srgb,var(--c) 24%,#14100b));--ink:light-dark(#24190d,#fff6e8);--soft:light-dark(color-mix(in srgb,var(--c) 14%,#fff),color-mix(in srgb,var(--c) 12%,#211a12));--edge:light-dark(#fff,#2b2319);--font:Fredoka,"Varela Round",ui-rounded,Arial,system-ui,sans-serif}
+:root:lang(ar){--font:"Baloo Bhaijaan 2",Fredoka,Arial,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,13 +33,15 @@ body{background:var(--bg);color:var(--ink);font:500 17px/1.4 var(--font);overflo
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .stage{flex:1;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}
 #date{margin:0;font-size:15px;opacity:.75}
-h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.1}
+/* --n = the length of the text (see fit): long names in some languages get smaller letters and stay on one line */
+h1{margin:0;font-weight:700;font-size:min(clamp(26px,6.5vw,40px),170vw/var(--n,1),1040px/var(--n,1));line-height:1.1}
 .sticker{position:relative;width:min(64vw,36vh,330px);aspect-ratio:1;border-radius:50%;border:clamp(8px,2.4vw,12px) solid var(--edge);background:var(--c);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 55%,#000 45%);cursor:pointer;padding:0;margin:14px 0 18px;container-type:inline-size;transition:background-color .6s,transform .1s;font:inherit;color:#24190d}
 .sticker:active{transform:translateY(4px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000 45%)}
 .sticker:focus-visible,button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
 .wait{animation:breathe 1.8s ease-in-out infinite}
 .face{display:block;font-size:58cqi;line-height:1;user-select:none}
 .face.q{font-weight:700;font-size:62cqi}
+:lang(ar) .face{font-family:Fredoka,Arial,system-ui,sans-serif} /* the Arabic font would lift the emoji off the middle */
 .ring{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);transform:rotate(-90deg);pointer-events:none;overflow:visible}
 .ring circle{fill:none;stroke-width:4.5}
 .track{stroke:color-mix(in srgb,var(--ink) 12%,transparent);opacity:0}
@@ -50,12 +53,12 @@ h1{margin:0;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.1}
 #hint{grid-area:1/1}
 #hint:empty+#mute{grid-area:1/1;margin:-9px 0}
 #info{display:grid;gap:6px}
-#name{margin:0;font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1.05}
+#name{margin:0;font-weight:700;font-size:min(clamp(46px,13vw,80px),152vw/var(--n,1),930px/var(--n,1));line-height:1.05}
 #act{margin:0 auto;max-width:28ch;font-size:clamp(17px,4.4vw,20px)}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
 .btns button{flex:1 1 150px;max-width:260px;min-height:58px;border-radius:999px;font:600 19px/1 var(--font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--ink);padding:0 20px;white-space:nowrap}
 #say{background:var(--soft);color:var(--ink)}
-#say svg{transform:scaleX(-1)}
+[dir=rtl] #say svg,[dir=ltr] :is(#next,#back) svg{transform:scaleX(-1)}
 #go{background:var(--ink);color:var(--bg)}
 #other,#quit,#mute{background:none;border:0;color:var(--ink);font:500 16px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;opacity:.8}
 #mute{min-height:44px;font-weight:600;opacity:1}
@@ -135,10 +138,10 @@ body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing move
 @keyframes jump{40%{transform:translateY(-18%) scale(1.08)}}
 @keyframes poke{20%{transform:scale(1.08,.9)}50%{transform:translateY(-2%) scale(.96,1.06)}75%{transform:scale(1.03,.97)}}
 #vcBtn{background:none;border:0;color:var(--ink);font:500 14px var(--font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px;margin-top:4px;opacity:.65}
-#vc{border:3px solid var(--ink);border-radius:24px;background:var(--bg);color:var(--ink);padding:18px;width:min(92vw,440px);max-height:90vh;font:500 16px/1.45 var(--font)}
-#vc::backdrop{background:#0008}
-#vc h2{margin:0 0 4px;font-size:24px}
-#vc p{margin:8px 0}
+dialog{border:3px solid var(--ink);border-radius:24px;background:var(--bg);color:var(--ink);padding:18px;width:min(92vw,440px);max-height:90vh;font:500 16px/1.45 var(--font)}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 4px;font-size:24px}
+dialog p{margin:8px 0}
 #vcOut{font-weight:600;min-height:2.9em}
 #vcHow h3{margin:8px 0 0;font-size:16px;font-weight:600}
 #vcHow ol{margin:4px 0 8px;padding-inline-start:1.4em}
@@ -147,6 +150,26 @@ body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing move
 .vcb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 .vcb button{flex:1 1 120px;min-height:46px;border-radius:999px;border:3px solid var(--ink);background:var(--soft);color:var(--ink);font:600 16px var(--font);cursor:pointer;padding:0 12px}
 .vcb .pri{background:var(--ink);color:var(--bg)}
+/* Settings: a gear in the corner, out of the way while brushing, and a dialog */
+#gear{position:absolute;top:max(2px,env(safe-area-inset-top,0px));inset-inline-end:max(8px,env(safe-area-inset-right,0px),env(safe-area-inset-left,0px));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;opacity:.7;display:grid;place-items:center}
+.brushing #gear{visibility:hidden}
+#set fieldset{border:0;margin:12px 0 0;padding:0}
+#set legend,.sayl{padding:0;margin:0 0 6px;font-weight:600}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs label{position:relative;flex:1 1 88px;min-height:46px;display:grid;place-items:center;border-radius:999px;border:3px solid var(--ink);background:var(--soft);font-weight:600}
+.langs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.langs label:has(:checked){background:var(--ink);color:var(--bg)}
+.langs label:has(:focus-visible),#say2:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.sayl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:14px 0 0}
+#say2{flex:0 1 auto;min-height:46px;border-radius:999px;border:3px solid var(--ink);background:var(--soft);color:var(--ink);font:600 16px var(--font);padding:0 12px;cursor:pointer}
+#noSay{background:none;border:0;color:var(--ink);font:600 16px var(--font);text-decoration:underline;text-underline-offset:4px;text-align:start;cursor:pointer;min-height:44px;padding:4px 0}
+#secs{list-style:none;margin:0;padding:0}
+#secs li{display:flex;align-items:center;gap:8px;padding:1px 0}
+#secs span{flex:1;line-height:1.2}
+#secs output{min-width:46px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#secs button{flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:2.5px solid var(--ink);background:var(--soft);color:var(--ink);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+#secs [aria-disabled=true],#reset[aria-disabled=true]{opacity:.35;cursor:default}
+#secs .sum{border-top:3px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,8 +177,8 @@ body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing move
 <main>
   <div class="stage">
     <p id="date"></p>
-    <h1 id="lead">מי אנחנו היום?</h1>
-    <button id="sticker" class="sticker wait" aria-label="לוחצים כדי לגלות את החיה של היום">
+    <h1 id="lead"></h1>
+    <button id="sticker" class="sticker wait">
       <span id="mug" class="mug" aria-hidden="true"></span>
       <span id="face" class="face q">?</span>
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="47"/><circle id="prog" class="prog" cx="50" cy="50" r="47" pathLength="100"/></svg>
@@ -166,54 +189,51 @@ body:not(.paused) #quit{visibility:hidden} /* its place is kept, so nothing move
       <p id="act"></p>
     </div>
     <div class="line">
-      <p id="hint">לוחצים על העיגול!</p>
+      <p id="hint"></p>
       <button id="mute" hidden></button>
     </div>
     <div id="btns" class="btns" hidden>
-      <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>להשמיע</button>
-      <button id="go">צחצוח 2 דקות</button>
+      <button id="say"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-t="listen"></span></button>
+      <button id="go"></button>
     </div>
     <div id="ctl" class="ctl" hidden>
-      <button id="next">הבא<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="next"><span data-t="next"></span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="sub">
-        <button id="back"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>אחורה</button>
-        <button id="pause"><span class="vh i-pause">הפסקה</span><span class="vh i-play">המשך</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg><span id="left">2:00</span></button>
-        <button id="again"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 13.5a7.5 7.5 0 1 0 2.2-6.3L3.5 10.2M3.5 4.5v5.7h5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>מההתחלה</button>
+        <button id="back"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="back"></span></button>
+        <button id="pause"><span class="vh i-pause" data-t="pause"></span><span class="vh i-play" data-t="play"></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/><path class="i-play" d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/></svg><span id="left">2:00</span></button>
+        <button id="again"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4.5 13.5a7.5 7.5 0 1 0 2.2-6.3L3.5 10.2M3.5 4.5v5.7h5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="again"></span></button>
       </div>
     </div>
-    <button id="other" hidden>לא בא לך? נבחר חיה אחרת</button>
-    <button id="quit" hidden>יציאה מהצחצוח</button>
+    <button id="other" data-t="other" hidden></button>
+    <button id="quit" data-t="quit" hidden></button>
   </div>
   <footer>
-    <p>השבוע (כוכב על כל צחצוח)</p>
+    <p data-t="week"></p>
     <ol id="week"></ol>
-    <button id="vcBtn">הקול לא עובד? לבדיקה</button>
+    <button id="vcBtn" data-t="check"></button>
   </footer>
+  <button id="gear"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="6" stroke-width="3.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.56 1.56M17.09 17.09l1.56 1.56M5.35 18.65l1.56-1.56M17.09 6.91l1.56-1.56" stroke-width="3.6"/></svg></button>
 </main>
 <dialog id="vc" aria-labelledby="vcT">
-  <h2 id="vcT">בדיקת קול</h2>
-  <div class="vcb"><button id="vcHe" class="pri">בדיקה בעברית</button><button id="vcEn">English test</button></div>
+  <h2 id="vcT" data-t="vcTitle"></h2>
+  <div class="vcb"><button id="vcOwn" class="pri"></button><button id="vcEn" lang="en" dir="ltr">English test</button></div>
   <p id="vcOut" role="status" aria-live="polite"></p>
-  <div id="vcHow" hidden>
-    <div id="howApple"><h3>באייפון ובאייפד</h3><ol>
-      <li>פותחים את ההגדרות של הטלפון ונכנסים ל"נגישות".</li>
-      <li>נכנסים למסך של ההקראה בקול (באנגלית: <span lang="en">Read &amp; Speak</span>), ומשם לרשימת הקולות.</li>
-      <li>בוחרים בעברית, ואז בקול שרוצים.</li>
-      <li>חוזרים לכאן ולוחצים על "בדיקה בעברית".</li>
-    </ol></div>
-    <div id="howAndroid"><h3>באנדרואיד</h3><ol>
-      <li>פותחים את ההגדרות של הטלפון ומחפשים שם "טקסט לדיבור".</li>
-      <li>בוחרים במנוע של Google, ולוחצים על סמל ההגדרות שלידו.</li>
-      <li>מתקינים שם את נתוני הקול בעברית.</li>
-      <li>חוזרים לכאן ולוחצים על "בדיקה בעברית".</li>
-    </ol></div>
-  </div>
+  <div id="vcHow" hidden><div id="howApple"></div><div id="howAndroid"></div></div>
   <pre id="vcInfo" dir="ltr"></pre>
-  <div class="vcb"><button id="vcFix">איפוס הקול</button><button id="vcCopy">העתקת הפרטים</button><button id="vcClose">סגירה</button></div>
+  <div class="vcb"><button id="vcFix" data-t="vcFix"></button><button id="vcCopy" data-t="vcCopy"></button><button id="vcClose" data-t="close"></button></div>
+</dialog>
+<dialog id="set" aria-labelledby="setT">
+  <h2 id="setT" data-t="settings"></h2>
+  <fieldset><legend data-t="lang"></legend><div id="langs" class="langs"></div></fieldset>
+  <label class="sayl"><span data-t="sayLang"></span><select id="say2"></select></label>
+  <button id="noSay" hidden></button>
+  <fieldset><legend data-t="times"></legend><ol id="secs"></ol></fieldset>
+  <div class="vcb"><button id="reset" data-t="reset"></button><button id="setClose" class="pri" data-t="close"></button></div>
 </dialog>
 <script>
 {
-// [emoji, name, sound, what to do, colour, look]. Adding or removing animals reshuffles the calendar.
+// [emoji, name, sound, what to do, colour, look]. Adding or removing animals reshuffles the calendar. The words are
+// Hebrew; a new animal also needs its line in `animals` of every other language in WORDS (without one it stays in Hebrew).
 // The sound is also said when the animal is tapped while brushing, so it can't be a direction ("up!").
 // look = "drawing tokens;head colour;muzzle colour". Tokens: ears (round biground smallround pointy long horse side cow big bump floppy),
 // extras (mane wool horns ossi comb spikes fin spout antennae spots inkspots stripes bands face patches trunk bigeyes inkears whisk),
@@ -259,22 +279,354 @@ const A = [
   ["🐫","גמל","הומף!","תעשה חיוך גדול של גמל ותראה לי שיני גמל.","#e8c07a","side dots;#e8c07a;#f6e3c0"],
 ].map(([e, n, s, t, c, k]) => ({ e, n, s, t, c, k }));
 
-// Four stages: [up|lo]-[o]pen / [s]hut. Each runs STEP seconds; the "next" button skips ahead at any time. Inside a
-// stage only the picture moves along the row, every PART seconds: one side, the front, the other side. Nothing is said
-// about it, so it doesn't feel like more stages. At second COUNT of the last stage comes a short count-in, early enough
-// for the praise not to cut it off.
-const STEP = 30, PART = 10, COUNT = 24;
-const STAGES = [['up-o', 'פה פתוח, השיניים למעלה!'], ['lo-o', 'פה פתוח, השיניים למטה!'], ['up-s', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.'], ['lo-s', 'פה סגור, השיניים למטה!']];
+// The words of the app in each language: the menus use T and the voice uses V (see settings below), so the two can differ.
+// `n` in a line is an animal's name, `m` a stage's line, `l` a language's name in the language of the menus. `animals` has
+// [name, sound, what to do] by emoji; Hebrew has none, because its words are in A. Names come with their article, as they
+// are said after "like". Where a language allows, a line fits a boy and a girl alike.
+const WORDS = {
+  he: {
+    own: 'עברית', dir: 'rtl', tag: 'he-IL', bang: '!',
+    who: 'מי אנחנו היום?', tap: 'לוחצים על העיגול!', guess: 'לוחצים כדי לגלות את החיה של היום', hear: n => `${n}. לוחצים כדי לשמוע.`,
+    like: 'בוא נצחצח כמו', listen: 'להשמיע', go: 'צחצוח', mins: ['דקה', '2 דקות', '3 דקות', '4 דקות'],
+    next: 'הבא', back: 'אחורה', pause: 'הפסקה', play: 'המשך', again: 'מההתחלה', other: 'לא בא לך? נבחר חיה אחרת', quit: 'יציאה מהצחצוח',
+    week: 'השבוע (כוכב על כל צחצוח)', today: 'היום', check: 'הקול לא עובד? לבדיקה',
+    intro: (n, t) => `בוא נצחצח שיניים כמו ${n}! ${t}`,
+    first: (n, m) => `מצחצחים כמו ${n}! ${m}`,
+    stages: ['פה פתוח, השיניים למעלה!', 'פה פתוח, השיניים למטה!', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.', 'פה סגור, השיניים למטה!'],
+    count: 'עוד קצת! שלוש, שתיים, אחת!', goOn: m => `ממשיכים! ${m}`, praise: n => `כל הכבוד! צחצחת כמו ${n}!`,
+    settings: 'הגדרות', lang: 'שפה', sayLang: 'שפת הדיבור', same: 'כמו האפליקציה', times: 'זמני הצחצוח', total: 'סה״כ',
+    parts: ['פה פתוח, למעלה', 'פה פתוח, למטה', 'פה סגור, למעלה', 'פה סגור, למטה'], less: 'פחות זמן', more: 'יותר זמן', reset: 'חזרה ל-2 דקות', close: 'סגירה',
+    noVoice: l => `לא נמצא קול ב${l}. מה עושים?`, badVoice: 'נראה שהקול לא עובד. מה עושים?',
+    vcTitle: 'בדיקת קול', vcOwn: l => `בדיקה ב${l}`, vcFix: 'איפוס הקול', vcCopy: 'העתקת הפרטים', vcHello: 'שלום! הקול עובד.', vcAgain: 'איפסנו את הקול. שומעים אותי?',
+    vc: {
+      press: 'לוחצים על בדיקה ומקשיבים.', wait: 'בודקים…', reading: 'מקריא עכשיו…',
+      missing: l => `לא נמצא קול ב${l}. ככה מוסיפים אותו:`,
+      none: 'הדפדפן הזה לא יודע להקריא.', refused: 'הטלפון לא הסכים להקריא.',
+      failed: 'ההקראה של הטלפון נכשלה. מפעילים מחדש את הטלפון ומנסים שוב.',
+      stuck: 'הקול מושהה ותקוע.', silent: 'הטלפון לא התחיל להקריא.',
+      reset: 'לוחצים על "איפוס הקול". אם גם זה לא עוזר, סוגרים את האפליקציה לגמרי (מחליקים אותה למעלה ממסך האפליקציות הפתוחות) ופותחים שוב.',
+      busy: 'משהו אחר תופס את הרמקול (שיחה, מוזיקה). סוגרים אותו ומנסים שוב.',
+      cut: 'הבדיקה נקטעה. לוחצים שוב.', blocked: 'הטלפון חסם את הקול. לוחצים שוב על הבדיקה.', offline: 'הקול הזה צריך אינטרנט, ואין חיבור.',
+      read: 'הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.',
+      mark: 'מסמנים את הפרטים ומעתיקים.', copied: 'הפרטים הועתקו. אפשר להדביק אותם בהודעה.',
+    },
+    apple: l => ['באייפון ובאייפד', 'פותחים את ההגדרות של הטלפון ונכנסים ל"נגישות".', 'נכנסים למסך של ההקראה בקול (באנגלית: <span lang="en">Read &amp; Speak</span>), ומשם לרשימת הקולות.', `בוחרים ב${l}, ואז בקול שרוצים.`, `חוזרים לכאן ולוחצים על "בדיקה ב${l}".`],
+    android: l => ['באנדרואיד', 'פותחים את ההגדרות של הטלפון ומחפשים שם "טקסט לדיבור".', 'בוחרים במנוע של Google, ולוחצים על סמל ההגדרות שלידו.', `מתקינים שם את נתוני הקול ב${l}.`, `חוזרים לכאן ולוחצים על "בדיקה ב${l}".`],
+  },
+  en: {
+    own: 'English', dir: 'ltr', tag: 'en-US', bang: '!',
+    who: 'Who are we today?', tap: 'Tap the circle!', guess: "Tap to find out today's animal", hear: n => `${n}. Tap to listen.`,
+    like: "Let's brush like", listen: 'Listen', go: 'Brush', mins: ['1 min', '2 min', '3 min', '4 min'],
+    next: 'Next', back: 'Back', pause: 'Pause', play: 'Go on', again: 'Restart', other: 'Not this one? Pick another animal', quit: 'Stop brushing',
+    week: 'This week (a star for every brushing)', today: 'Today', check: 'No sound? Check the voice',
+    intro: (n, t) => `Let's brush our teeth like ${n}! ${t}`,
+    first: (n, m) => `Brushing like ${n}! ${m}`,
+    stages: ['Mouth open, top teeth!', 'Mouth open, bottom teeth!', 'Now teeth together, big smile! Top teeth.', 'Teeth together, bottom teeth!'],
+    count: 'Almost done! Three, two, one!', goOn: m => `Here we go again! ${m}`, praise: n => `Well done! You brushed like ${n}!`,
+    settings: 'Settings', lang: 'Language', sayLang: 'Spoken language', same: 'Same as the app', times: 'Brushing times', total: 'Total',
+    parts: ['Mouth open, top', 'Mouth open, bottom', 'Teeth together, top', 'Teeth together, bottom'], less: 'less time', more: 'more time', reset: 'Back to 2 min', close: 'Close',
+    noVoice: l => `No ${l} voice found. What to do?`, badVoice: 'The voice seems to be off. What to do?',
+    vcTitle: 'Voice check', vcOwn: l => `${l} test`, vcFix: 'Reset the voice', vcCopy: 'Copy the details', vcHello: 'Hello! The sound works.', vcAgain: 'The voice was reset. Can you hear me?',
+    vc: {
+      press: 'Press a test and listen.', wait: 'Checking…', reading: 'Reading now…',
+      missing: l => `No ${l} voice was found. This is how to add one:`,
+      none: "This browser can't read aloud.", refused: 'The phone refused to read.',
+      failed: "The phone couldn't read the line. Restart the phone and try again.",
+      stuck: 'The voice is paused and stuck.', silent: "The phone didn't start reading.",
+      reset: "Press “Reset the voice”. If that doesn't help either, close the app completely (swipe it up from the open apps screen) and open it again.",
+      busy: 'Something else is using the speaker (a call, music). Close it and try again.',
+      cut: 'The test was cut off. Press it again.', blocked: 'The phone blocked the voice. Press the test again.', offline: 'This voice needs the internet, and there is no connection.',
+      read: "The phone says it read the line. Didn't hear anything? Then the sound is muted: the silent switch on the side of the iPhone, the media volume, or Bluetooth headphones or a speaker that are connected.",
+      mark: 'Select the details and copy them.', copied: 'The details were copied. You can paste them into a message.',
+    },
+    apple: l => ['On an iPhone or iPad', "Open the phone's settings and go to “Accessibility”.", 'Go to “Read &amp; Speak” (“Spoken Content” in older versions), and from there to the list of voices.', `Choose ${l}, and then the voice you like.`, `Come back here and press “${l} test”.`],
+    android: l => ['On Android', "Open the phone's settings and search for “Text-to-speech”.", 'Choose the Google engine, and press the settings icon next to it.', `Install the ${l} voice data there.`, `Come back here and press “${l} test”.`],
+    animals: {
+      '🦁': ['a lion', 'Roar!', "Open the biggest mouth ever and roar! Then let's brush those big lion teeth."],
+      '🐯': ['a tiger', 'Grrr!', 'Show me your sharp tiger teeth and growl. Grrr!'],
+      '🐊': ['a crocodile', 'Chomp!', 'Open your crocodile jaws, big and wide! Chomp! So many teeth to brush.'],
+      '🦈': ['a shark', 'Chomp chomp!', "A shark has lots and lots of teeth. Let's brush them all!"],
+      '🦖': ['a dinosaur', 'Rawr!', 'Stomp your feet like a giant dinosaur, and show me your dinosaur teeth.'],
+      '🐵': ['a monkey', 'Ooh ooh, ah ah!', 'Make your funniest monkey face. Ooh ooh, ah ah!'],
+      '🐘': ['an elephant', 'Toot toot!', 'Lift your trunk and go toot toot! Elephants brush slowly and gently.'],
+      '🐶': ['a dog', 'Woof woof!', 'Woof woof! Show me your happy puppy teeth.'],
+      '🐱': ['a cat', 'Meow!', 'Meow! Kittens have little teeth to brush too.'],
+      '🐸': ['a frog', 'Ribbit ribbit!', 'Ribbit! Open a big frog mouth. Big, big, big!'],
+      '🐴': ['a horse', 'Neigh!', 'Gallop to the sink and show me a big horse smile!'],
+      '🐮': ['a cow', 'Moo!', 'Moo! Chew like a cow, and then brush, brush, brush.'],
+      '🐷': ['a pig', 'Oink oink!', "Oink oink! Let's make those piggy teeth shine."],
+      '🐰': ['a rabbit', 'Nibble nibble!', 'Show me your two front bunny teeth. Nibble, nibble!'],
+      '🐭': ['a mouse', 'Squeak squeak!', 'Squeak squeak! Teeny tiny mouse teeth.'],
+      '🐻': ['a bear', 'Mmmm!', "Bears love honey! Say mmmm, and then let's brush the honey off your teeth."],
+      '🐺': ['a wolf', 'Awoo!', "Howl at the moon. Awoo! Then let's brush those wolf teeth."],
+      '🦛': ['a hippo', 'Aaah!', 'Open the biggest hippo mouth in the world!'],
+      '🦒': ['a giraffe', 'Long neck!', "Stretch up tall like a giraffe, and let's brush the teeth on top."],
+      '🦍': ['a gorilla', 'Ooh ooh!', 'Beat your chest like a strong gorilla. Strong teeth!'],
+      '🐧': ['a penguin', 'Waddle waddle!', 'Waddle to the sink like a penguin. Waddle, waddle!'],
+      '🦉': ['an owl', 'Hoo hoo!', 'Make big owl eyes while we brush. Hoo hoo!'],
+      '🐍': ['a snake', 'Hiss!', 'Hiss like a snake while we brush. Hiss, hiss!'],
+      '🦆': ['a duck', 'Quack quack!', 'Quack quack! Walk to the sink like a duck.'],
+      '🐓': ['a rooster', 'Cock-a-doodle-doo!', 'Cock-a-doodle-doo! Flap your wings like a rooster, and come and brush.'],
+      '🐑': ['a sheep', 'Baa!', 'Baa! The soft little sheep has clean teeth.'],
+      '🦊': ['a fox', 'Shhh!', 'Sneak to the sink as quietly as a fox. Shhh!'],
+      '🐼': ['a panda', 'Yum yum!', "Munch some bamboo, yum yum, and then let's brush those panda teeth."],
+      '🦓': ['a zebra', 'Clip clop!', 'Gallop to the sink like a zebra. Clip clop, clip clop!'],
+      '🦫': ['a beaver', 'Gnaw gnaw!', 'Show me your big beaver teeth. Gnaw, gnaw!'],
+      '🐳': ['a whale', 'Splash!', 'Open wide like a giant whale. Splash, splash!'],
+      '🐨': ['a koala', 'Aaah!', 'Do a sleepy koala yawn. Aaah!'],
+      '🐙': ['an octopus', 'Eight arms!', 'Wave your arms like an octopus while we brush.'],
+      '🐝': ['a bee', 'Buzz!', 'Buzz like a bee while we brush. Buzz, buzz!'],
+      '🦜': ['a parrot', 'Brush brush!', 'Say brush, brush, brush, like a parrot!'],
+      '🐢': ['a turtle', 'Nice and slow!', 'Slow and gentle, like a turtle. Brush, brush.'],
+      '🦘': ['a kangaroo', 'Hop hop!', 'Hop, hop, hop! Jump to the sink like a kangaroo!'],
+      '🐫': ['a camel', 'Humph!', 'Do a big camel smile and show me your camel teeth.'],
+    },
+  },
+  fr: {
+    own: 'Français', dir: 'ltr', tag: 'fr-FR', bang: '\u00a0!',
+    who: "Quel animal aujourd'hui\u00a0?", tap: 'Touche le rond\u00a0!', guess: "Toucher pour découvrir l'animal du jour", hear: n => `${n}. Toucher pour écouter.`,
+    like: 'On se brosse les dents comme', listen: 'Écouter', go: 'Brossage', mins: ['1 min', '2 min', '3 min', '4 min'],
+    next: 'Suivant', back: 'Retour', pause: 'Pause', play: 'Continuer', again: 'Au début', other: 'Pas celui-là\u00a0? Un autre animal', quit: 'Arrêter le brossage',
+    week: 'Cette semaine (une étoile par brossage)', today: 'Auj.', check: 'Pas de son\u00a0? Tester la voix',
+    intro: (n, t) => `On se brosse les dents comme ${n}\u00a0! ${t}`,
+    first: (n, m) => `On brosse comme ${n}\u00a0! ${m}`,
+    stages: ['Bouche ouverte, les dents du haut\u00a0!', 'Bouche ouverte, les dents du bas\u00a0!', 'Serre les dents, grand sourire\u00a0! En haut.', 'Dents serrées, les dents du bas\u00a0!'],
+    count: 'Encore un peu\u00a0! Trois, deux, un\u00a0!', goOn: m => `On continue\u00a0! ${m}`, praise: n => `Bravo\u00a0! Tu t'es brossé les dents comme ${n}\u00a0!`,
+    settings: 'Réglages', lang: 'Langue', sayLang: 'Langue de la voix', same: "Comme l'appli", times: 'Durées du brossage', total: 'Total',
+    parts: ['Bouche ouverte, en\u00a0haut', 'Bouche ouverte, en\u00a0bas', 'Dents serrées, en\u00a0haut', 'Dents serrées, en\u00a0bas'], less: 'moins de temps', more: 'plus de temps', reset: 'Revenir à 2 min', close: 'Fermer',
+    noVoice: l => `Aucune voix en ${l}. Que faire\u00a0?`, badVoice: 'La voix ne semble pas marcher. Que faire\u00a0?',
+    vcTitle: 'Test de la voix', vcOwn: l => `Test en ${l}`, vcFix: 'Réinitialiser la voix', vcCopy: 'Copier les détails', vcHello: 'Bonjour\u00a0! La voix marche.', vcAgain: "La voix est réinitialisée. Tu m'entends\u00a0?",
+    vc: {
+      press: 'Appuyer sur un test et écouter.', wait: 'Test en cours…', reading: 'Lecture en cours…',
+      missing: l => `Aucune voix en ${l} sur ce téléphone. Pour en ajouter une\u00a0:`,
+      none: 'Ce navigateur ne sait pas lire à voix haute.', refused: 'Le téléphone a refusé de lire.',
+      failed: "Le téléphone n'a pas réussi à lire. Redémarrer le téléphone et réessayer.",
+      stuck: 'La voix est en pause et bloquée.', silent: "Le téléphone n'a pas commencé à lire.",
+      reset: "Appuyer sur «\u00a0Réinitialiser la voix\u00a0». Si cela ne suffit pas, fermer complètement l'appli (la faire glisser vers le haut depuis l'écran des applis ouvertes) et la rouvrir.",
+      busy: 'Autre chose utilise le haut-parleur (un appel, de la musique). Le fermer et réessayer.',
+      cut: 'Le test a été interrompu. Appuyer de nouveau.', blocked: 'Le téléphone a bloqué la voix. Appuyer de nouveau sur le test.', offline: "Cette voix a besoin d'internet, et il n'y a pas de connexion.",
+      read: "Le téléphone dit avoir lu la phrase. Rien entendu\u00a0? Alors le son est coupé\u00a0: le bouton silencieux sur le côté de l'iPhone, le volume des médias, ou un casque ou une enceinte Bluetooth connectés.",
+      mark: 'Sélectionner les détails et les copier.', copied: 'Les détails sont copiés. On peut les coller dans un message.',
+    },
+    apple: l => ['Sur iPhone et iPad', 'Ouvrir les réglages du téléphone et aller dans «\u00a0Accessibilité\u00a0».', "Aller à l'écran de lecture à voix haute (en anglais\u00a0: <span lang=\"en\">Read &amp; Speak</span>), puis à la liste des voix.", `Choisir ${l}, puis la voix souhaitée.`, `Revenir ici et appuyer sur «\u00a0Test en ${l}\u00a0».`],
+    android: l => ['Sur Android', 'Ouvrir les paramètres du téléphone et chercher «\u00a0Synthèse vocale\u00a0».', "Choisir le moteur de Google et appuyer sur l'icône des paramètres à côté.", `Y installer les données vocales en ${l}.`, `Revenir ici et appuyer sur «\u00a0Test en ${l}\u00a0».`],
+    animals: {
+      '🦁': ['un lion', 'Roaar\u00a0!', 'Ouvre la bouche la plus grande du monde et rugis\u00a0! Ensuite, on brosse tes grandes dents de lion.'],
+      '🐯': ['un tigre', 'Grrr\u00a0!', 'Montre-moi tes dents pointues de tigre et grogne. Grrr\u00a0!'],
+      '🐊': ['un crocodile', 'Clac\u00a0!', 'Ouvre bien grand ta bouche de crocodile\u00a0! Clac\u00a0! Il y a plein de dents à brosser.'],
+      '🦈': ['un requin', 'Clac clac\u00a0!', 'Le requin a plein, plein de dents. On va toutes les brosser\u00a0!'],
+      '🦖': ['un dinosaure', 'Rooar\u00a0!', 'Tape des pieds comme un énorme dinosaure, et montre-moi tes dents de dinosaure.'],
+      '🐵': ['un singe', 'Ouh ouh, ah ah\u00a0!', 'Fais ta grimace de singe la plus rigolote. Ouh ouh, ah ah\u00a0!'],
+      '🐘': ['un éléphant', 'Pouêt pouêt\u00a0!', 'Lève ta trompe et fais pouêt pouêt\u00a0! Les éléphants se brossent les dents tout doucement.'],
+      '🐶': ['un chien', 'Ouaf ouaf\u00a0!', 'Ouaf ouaf\u00a0! Montre-moi tes dents de petit chien content.'],
+      '🐱': ['un chat', 'Miaou\u00a0!', 'Miaou\u00a0! Les chatons aussi ont des petites dents à brosser.'],
+      '🐸': ['une grenouille', 'Coa coa\u00a0!', 'Coa\u00a0! Ouvre une grande bouche de grenouille. Grande, grande, grande\u00a0!'],
+      '🐴': ['un cheval', 'Hiii hiii\u00a0!', "Galope jusqu'au lavabo et fais-moi un grand sourire de cheval\u00a0!"],
+      '🐮': ['une vache', 'Meuh\u00a0!', 'Meuh\u00a0! Mâche comme une vache, et puis on brosse, on brosse.'],
+      '🐷': ['un cochon', 'Groin groin\u00a0!', 'Groin groin\u00a0! On va faire briller tes dents de petit cochon.'],
+      '🐰': ['un lapin', 'Croc croc\u00a0!', 'Montre-moi tes deux dents de lapin, devant. Croc, croc\u00a0!'],
+      '🐭': ['une souris', 'Couic couic\u00a0!', 'Couic couic\u00a0! De toutes petites dents de souris.'],
+      '🐻': ['un ours', 'Mmmm\u00a0!', 'Les ours adorent le miel\u00a0! Dis mmmm, et puis on enlève le miel de tes dents.'],
+      '🐺': ['un loup', 'Aouuuh\u00a0!', 'Hurle à la lune. Aouuuh\u00a0! Et puis on brosse tes dents de loup.'],
+      '🦛': ['un hippopotame', 'Aaah\u00a0!', "Ouvre la plus grande bouche d'hippopotame du monde\u00a0!"],
+      '🦒': ['une girafe', 'Un long cou\u00a0!', 'Étire-toi bien haut comme une girafe, et on brosse les dents du haut.'],
+      '🦍': ['un gorille', 'Hou hou\u00a0!', 'Tape sur ta poitrine comme un gorille costaud. Des dents bien solides\u00a0!'],
+      '🐧': ['un pingouin', 'Flic flac\u00a0!', 'Va au lavabo en te dandinant comme un pingouin. Flic, flac\u00a0!'],
+      '🦉': ['un hibou', 'Hou hou\u00a0!', "Fais de grands yeux de hibou pendant qu'on brosse. Hou hou\u00a0!"],
+      '🐍': ['un serpent', 'Ssss\u00a0!', "Siffle comme un serpent pendant qu'on brosse. Ssss\u00a0!"],
+      '🦆': ['un canard', 'Coin coin\u00a0!', "Coin coin\u00a0! Marche jusqu'au lavabo comme un canard."],
+      '🐓': ['un coq', 'Cocorico\u00a0!', 'Cocorico\u00a0! Bats des ailes comme un coq, et viens te brosser les dents.'],
+      '🐑': ['un mouton', 'Bêêê\u00a0!', 'Bêêê\u00a0! Le mouton tout doux a les dents propres.'],
+      '🦊': ['un renard', 'Chut\u00a0!', 'Va au lavabo sans faire de bruit, comme un renard. Chut\u00a0!'],
+      '🐼': ['un panda', 'Miam miam\u00a0!', 'Croque du bambou, miam miam, et puis on brosse tes dents de panda.'],
+      '🦓': ['un zèbre', 'Cataclop\u00a0!', "Galope jusqu'au lavabo comme un zèbre. Cataclop, cataclop\u00a0!"],
+      '🦫': ['un castor', 'Crac crac\u00a0!', 'Montre-moi tes grandes dents de castor. Crac, crac\u00a0!'],
+      '🐳': ['une baleine', 'Plouf\u00a0!', 'Ouvre grand comme une énorme baleine. Plouf, plouf\u00a0!'],
+      '🐨': ['un koala', 'Aaah\u00a0!', 'Bâille comme un koala endormi. Aaah\u00a0!'],
+      '🐙': ['une pieuvre', 'Huit bras\u00a0!', "Agite les bras comme une pieuvre pendant qu'on brosse."],
+      '🐝': ['une abeille', 'Bzzz\u00a0!', "Bourdonne comme une abeille pendant qu'on brosse. Bzzz\u00a0!"],
+      '🦜': ['un perroquet', 'On brosse\u00a0!', 'Dis on brosse, on brosse, on brosse, comme un perroquet\u00a0!'],
+      '🐢': ['une tortue', 'Tout doucement\u00a0!', 'Lentement et doucement, comme une tortue. On brosse, on brosse.'],
+      '🦘': ['un kangourou', 'Hop hop\u00a0!', "Hop, hop, hop\u00a0! Saute jusqu'au lavabo comme un kangourou\u00a0!"],
+      '🐫': ['un chameau', 'Pfff\u00a0!', 'Fais un grand sourire de chameau et montre-moi tes dents de chameau.'],
+    },
+  },
+  es: {
+    own: 'Español', dir: 'ltr', tag: 'es-ES', bang: '!',
+    who: '¿Qué animal somos hoy?', tap: '¡Toca el círculo!', guess: 'Toca para descubrir el animal de hoy', hear: n => `${n}. Toca para escuchar.`,
+    like: '¡A cepillarse como', listen: 'Escuchar', go: 'Cepillado', mins: ['1 min', '2 min', '3 min', '4 min'],
+    next: 'Siguiente', back: 'Atrás', pause: 'Pausa', play: 'Seguir', again: 'De nuevo', other: '¿Este no? Elige otro animal', quit: 'Salir del cepillado',
+    week: 'Esta semana (una estrella por cepillado)', today: 'Hoy', check: '¿No se oye? Probar la voz',
+    intro: (n, t) => `¡Vamos a cepillarnos los dientes como ${n}! ${t}`,
+    first: (n, m) => `¡Nos cepillamos como ${n}! ${m}`,
+    stages: ['¡Boca abierta, los dientes de arriba!', '¡Boca abierta, los dientes de abajo!', 'Ahora dientes juntos, ¡gran sonrisa! Los de arriba.', '¡Dientes juntos, los de abajo!'],
+    count: '¡Un poquito más! ¡Tres, dos, uno!', goOn: m => `¡Seguimos! ${m}`, praise: n => `¡Muy bien! ¡Te cepillaste como ${n}!`,
+    settings: 'Ajustes', lang: 'Idioma', sayLang: 'Idioma de la voz', same: 'Igual que la app', times: 'Tiempos del cepillado', total: 'Total',
+    parts: ['Boca abierta, arriba', 'Boca abierta, abajo', 'Dientes juntos, arriba', 'Dientes juntos, abajo'], less: 'menos tiempo', more: 'más tiempo', reset: 'Volver a 2 min', close: 'Cerrar',
+    noVoice: l => `No hay voz en ${l}. ¿Qué hacer?`, badVoice: 'Parece que la voz no funciona. ¿Qué hacer?',
+    vcTitle: 'Prueba de voz', vcOwn: l => `Prueba en ${l}`, vcFix: 'Reiniciar la voz', vcCopy: 'Copiar los detalles', vcHello: '¡Hola! La voz funciona.', vcAgain: 'Hemos reiniciado la voz. ¿Me oyes?',
+    vc: {
+      press: 'Pulsa una prueba y escucha.', wait: 'Probando…', reading: 'Leyendo…',
+      missing: l => `No hay ninguna voz en ${l}. Así se añade una:`,
+      none: 'Este navegador no sabe leer en voz alta.', refused: 'El teléfono no quiso leer.',
+      failed: 'El teléfono no pudo leer la frase. Reinicia el teléfono y prueba otra vez.',
+      stuck: 'La voz está en pausa y atascada.', silent: 'El teléfono no empezó a leer.',
+      reset: 'Pulsa «Reiniciar la voz». Si tampoco ayuda, cierra la app del todo (deslízala hacia arriba en la pantalla de apps abiertas) y ábrela otra vez.',
+      busy: 'Otra cosa está usando el altavoz (una llamada, música). Ciérrala y prueba otra vez.',
+      cut: 'La prueba se cortó. Pulsa otra vez.', blocked: 'El teléfono bloqueó la voz. Pulsa la prueba otra vez.', offline: 'Esta voz necesita internet, y no hay conexión.',
+      read: 'El teléfono dice que leyó la frase. ¿No se oyó nada? Entonces el sonido está silenciado: el interruptor de silencio en el lateral del iPhone, el volumen multimedia, o unos auriculares o un altavoz Bluetooth conectados.',
+      mark: 'Selecciona los detalles y cópialos.', copied: 'Detalles copiados. Puedes pegarlos en un mensaje.',
+    },
+    apple: l => ['En iPhone y iPad', 'Abre los ajustes del teléfono y entra en «Accesibilidad».', 'Entra en la pantalla de lectura en voz alta (en inglés: <span lang="en">Read &amp; Speak</span>), y de ahí a la lista de voces.', `Elige ${l}, y luego la voz que quieras.`, `Vuelve aquí y pulsa «Prueba en ${l}».`],
+    android: l => ['En Android', 'Abre los ajustes del teléfono y busca «Síntesis de voz» o «Texto a voz».', 'Elige el motor de Google y pulsa el icono de ajustes que está al lado.', `Instala ahí los datos de voz en ${l}.`, `Vuelve aquí y pulsa «Prueba en ${l}».`],
+    animals: {
+      '🦁': ['un león', '¡Roaar!', '¡Abre la boca más grande del mundo y ruge! Y luego, a cepillar esos dientes grandes de león.'],
+      '🐯': ['un tigre', '¡Grrr!', 'Muéstrame tus dientes afilados de tigre y gruñe. ¡Grrr!'],
+      '🐊': ['un cocodrilo', '¡Ñac!', '¡Abre bien grande tu boca de cocodrilo! ¡Ñac! Hay muchísimos dientes que cepillar.'],
+      '🦈': ['un tiburón', '¡Ñac ñac!', 'El tiburón tiene muchos, muchos dientes. ¡Vamos a cepillarlos todos!'],
+      '🦖': ['un dinosaurio', '¡Groar!', 'Pisa fuerte como un dinosaurio gigante, y muéstrame tus dientes de dinosaurio.'],
+      '🐵': ['un mono', '¡Uh uh, ah ah!', 'Pon tu cara de mono más divertida. ¡Uh uh, ah ah!'],
+      '🐘': ['un elefante', '¡Tururú!', '¡Levanta la trompa y haz tururú! Los elefantes se cepillan despacito y con cuidado.'],
+      '🐶': ['un perro', '¡Guau guau!', '¡Guau guau! Muéstrame tus dientes de perrito feliz.'],
+      '🐱': ['un gato', '¡Miau!', '¡Miau! Los gatitos también tienen dientecitos que cepillar.'],
+      '🐸': ['una rana', '¡Croac croac!', '¡Croac! Abre una boca grande de rana. ¡Grande, grande, grande!'],
+      '🐴': ['un caballo', '¡Jiii, jiii!', '¡Galopa hasta el lavabo y muéstrame una gran sonrisa de caballo!'],
+      '🐮': ['una vaca', '¡Muuu!', '¡Muuu! Mastica como una vaca, y luego a cepillar, a cepillar.'],
+      '🐷': ['un cerdo', '¡Oink oink!', '¡Oink oink! Vamos a dejar brillantes esos dientes de cerdito.'],
+      '🐰': ['un conejo', '¡Ñic ñic!', 'Muéstrame tus dos dientes de conejo, los de delante. ¡Ñic, ñic!'],
+      '🐭': ['un ratón', '¡Cuic cuic!', '¡Cuic cuic! Dientes chiquititos de ratón.'],
+      '🐻': ['un oso', '¡Mmmm!', '¡A los osos les encanta la miel! Di mmmm, y luego a quitar la miel de los dientes.'],
+      '🐺': ['un lobo', '¡Auuuu!', 'Aúlla a la luna. ¡Auuuu! Y luego, a cepillar esos dientes de lobo.'],
+      '🦛': ['un hipopótamo', '¡Aaah!', '¡Abre la boca de hipopótamo más grande del mundo!'],
+      '🦒': ['una jirafa', '¡Cuello largo!', 'Estírate alto, alto, como una jirafa, y vamos a cepillar los dientes de arriba.'],
+      '🦍': ['un gorila', '¡Uh uh!', 'Golpéate el pecho como un gorila fuerte. ¡Dientes fuertes!'],
+      '🐧': ['un pingüino', '¡Pasito, pasito!', 'Ve al lavabo balanceándote como un pingüino. ¡Pasito, pasito!'],
+      '🦉': ['un búho', '¡Uuh, uuh!', 'Pon ojos grandes de búho mientras nos cepillamos. ¡Uuh, uuh!'],
+      '🐍': ['una serpiente', '¡Ssss!', 'Haz como una serpiente mientras nos cepillamos. ¡Ssss!'],
+      '🦆': ['un pato', '¡Cuac cuac!', '¡Cuac cuac! Camina hasta el lavabo como un pato.'],
+      '🐓': ['un gallo', '¡Quiquiriquí!', '¡Quiquiriquí! Mueve las alas como un gallo, y ven a cepillarte.'],
+      '🐑': ['una oveja', '¡Beee!', '¡Beee! La ovejita suave tiene los dientes limpios.'],
+      '🦊': ['un zorro', '¡Shhh!', 'Ve al lavabo sin hacer ruido, como un zorro. ¡Shhh!'],
+      '🐼': ['un panda', '¡Ñam ñam!', 'Come bambú, ñam ñam, y luego a cepillar esos dientes de panda.'],
+      '🦓': ['una cebra', '¡Tacatac!', 'Galopa hasta el lavabo como una cebra. ¡Tacatac, tacatac!'],
+      '🦫': ['un castor', '¡Crac crac!', 'Muéstrame tus dientes grandes de castor. ¡Crac, crac!'],
+      '🐳': ['una ballena', '¡Chof!', 'Abre bien grande como una ballena gigante. ¡Chof, chof!'],
+      '🐨': ['un koala', '¡Aaah!', 'Bosteza como un koala con sueño. ¡Aaah!'],
+      '🐙': ['un pulpo', '¡Ocho brazos!', 'Mueve los brazos como un pulpo mientras nos cepillamos.'],
+      '🐝': ['una abeja', '¡Bzzz!', 'Zumba como una abeja mientras nos cepillamos. ¡Bzzz!'],
+      '🦜': ['un loro', '¡A cepillar!', '¡Di a cepillar, a cepillar, a cepillar, como un loro!'],
+      '🐢': ['una tortuga', '¡Despacito!', 'Despacito y con cuidado, como una tortuga. A cepillar, a cepillar.'],
+      '🦘': ['un canguro', '¡Hop hop!', '¡Hop, hop, hop! ¡Salta hasta el lavabo como un canguro!'],
+      '🐫': ['un camello', '¡Pfff!', 'Pon una gran sonrisa de camello, y muéstrame tus dientes de camello.'],
+    },
+  },
+  ar: {
+    own: 'العربية', dir: 'rtl', tag: 'ar-SA', dates: 'ar-u-ca-gregory-nu-latn', bang: '!',
+    who: 'من نحن اليوم؟', tap: 'نضغط على الدائرة!', guess: 'نضغط لنكتشف حيوان اليوم', hear: n => `${n}. نضغط لنسمع.`,
+    like: 'هيا ننظف أسناننا مثل', listen: 'استماع', go: 'تنظيف', mins: ['دقيقة', 'دقيقتين', '3 دقائق', '4 دقائق'],
+    next: 'التالي', back: 'رجوع', pause: 'توقف', play: 'متابعة', again: 'من البداية', other: 'لا يعجبك؟ نختار حيوانا آخر', quit: 'الخروج من التنظيف',
+    week: 'هذا الأسبوع (نجمة لكل تنظيف)', today: 'اليوم', check: 'الصوت لا يعمل؟ نفحصه',
+    intro: (n, t) => `هيا ننظف أسناننا مثل ${n}! ${t}`,
+    first: (n, m) => `ننظف مثل ${n}! ${m}`,
+    stages: ['الفم مفتوح، الأسنان العلوية!', 'الفم مفتوح، الأسنان السفلية!', 'والآن نغلق الفم، ابتسامة كبيرة! الأسنان العلوية.', 'الفم مغلق، الأسنان السفلية!'],
+    count: 'بقي القليل! ثلاثة، اثنان، واحد!', goOn: m => `نواصل! ${m}`, praise: n => `رائع! نظفنا أسناننا مثل ${n}!`,
+    settings: 'الإعدادات', lang: 'اللغة', sayLang: 'لغة الصوت', same: 'مثل التطبيق', times: 'أوقات التنظيف', total: 'المجموع',
+    parts: ['الفم مفتوح، فوق', 'الفم مفتوح، تحت', 'الفم مغلق، فوق', 'الفم مغلق، تحت'], less: 'وقت أقل', more: 'وقت أكثر', reset: 'العودة إلى دقيقتين', close: 'إغلاق',
+    noVoice: l => `لا يوجد صوت باللغة ${l}. ما العمل؟`, badVoice: 'يبدو أن الصوت لا يعمل. ما العمل؟',
+    vcTitle: 'فحص الصوت', vcOwn: l => `فحص ب${l}`, vcFix: 'إعادة ضبط الصوت', vcCopy: 'نسخ التفاصيل', vcHello: 'مرحبا! الصوت يعمل.', vcAgain: 'أعدنا ضبط الصوت. هل تسمعونني؟',
+    vc: {
+      press: 'نضغط على الفحص ونستمع.', wait: 'نفحص…', reading: 'يقرأ الآن…',
+      missing: l => `لا يوجد صوت باللغة ${l}. هكذا نضيفه:`,
+      none: 'هذا المتصفح لا يستطيع القراءة بصوت عال.', refused: 'رفض الهاتف أن يقرأ.',
+      failed: 'فشل الهاتف في القراءة. نعيد تشغيل الهاتف ونحاول مرة أخرى.',
+      stuck: 'الصوت متوقف وعالق.', silent: 'لم يبدأ الهاتف بالقراءة.',
+      reset: 'نضغط على "إعادة ضبط الصوت". إن لم ينفع ذلك أيضا، نغلق التطبيق تماما (نسحبه إلى أعلى من شاشة التطبيقات المفتوحة) ونفتحه من جديد.',
+      busy: 'شيء آخر يستعمل مكبر الصوت (مكالمة، موسيقى). نغلقه ونحاول مرة أخرى.',
+      cut: 'انقطع الفحص. نضغط مرة أخرى.', blocked: 'منع الهاتف الصوت. نضغط على الفحص مرة أخرى.', offline: 'هذا الصوت يحتاج إلى الإنترنت، ولا يوجد اتصال.',
+      read: 'يقول الهاتف إنه قرأ الجملة. لم تسمعوا شيئا؟ إذن الصوت مكتوم: زر الصامت على جانب الآيفون، أو مستوى صوت الوسائط، أو سماعات أو مكبر صوت بلوتوث متصل.',
+      mark: 'نحدد التفاصيل وننسخها.', copied: 'تم نسخ التفاصيل. يمكن لصقها في رسالة.',
+    },
+    apple: l => ['على الآيفون والآيباد', 'نفتح إعدادات الهاتف وندخل إلى "تسهيلات الاستخدام".', 'ندخل إلى شاشة القراءة بصوت عال (بالإنجليزية: <span lang="en">Read &amp; Speak</span>)، ومنها إلى قائمة الأصوات.', `نختار ${l}، ثم الصوت الذي نريده.`, `نعود إلى هنا ونضغط على "فحص ب${l}".`],
+    android: l => ['على أندرويد', 'نفتح إعدادات الهاتف ونبحث عن "تحويل النص إلى كلام".', 'نختار محرك Google، ونضغط على رمز الإعدادات بجانبه.', `نثبت هناك بيانات الصوت باللغة ${l}.`, `نعود إلى هنا ونضغط على "فحص ب${l}".`],
+    animals: {
+      '🦁': ['الأسد', 'روااار!', 'هيا نفتح أكبر فم في العالم ونزأر! ثم ننظف أسنان الأسد الكبيرة.'],
+      '🐯': ['النمر', 'غررر!', 'هيا نكشف عن أسنان النمر الحادة ونزمجر. غررر!'],
+      '🐊': ['التمساح', 'هم!', 'هيا نفتح فم التمساح، كبيرا كبيرا! هم! ما أكثر الأسنان التي سننظفها!'],
+      '🦈': ['القرش', 'هم هم!', 'للقرش أسنان كثيرة جدا. هيا ننظفها كلها!'],
+      '🦖': ['الديناصور', 'رواار!', 'ندق الأرض بأقدامنا مثل ديناصور ضخم، ونكشف عن أسنان الديناصور.'],
+      '🐵': ['القرد', 'أو أو، آ آ!', 'هيا نصنع أطرف وجه قرد. أو أو، آ آ!'],
+      '🐘': ['الفيل', 'توت توت!', 'نرفع الخرطوم ونقول توت توت! الفيلة تنظف أسنانها ببطء ولطف.'],
+      '🐶': ['الكلب', 'هاو هاو!', 'هاو هاو! هيا نكشف عن أسنان الجرو السعيد.'],
+      '🐱': ['القطة', 'مياو!', 'مياو! القطط الصغيرة أيضا تنظف أسنانها الصغيرة.'],
+      '🐸': ['الضفدع', 'نق نق!', 'نق نق! نفتح فم الضفدع الكبير. كبير، كبير، كبير!'],
+      '🐴': ['الحصان', 'إيهيهي!', 'نركض إلى المغسلة ونبتسم ابتسامة حصان كبيرة!'],
+      '🐮': ['البقرة', 'موووو!', 'موووو! نمضغ مثل البقرة، ثم ننظف وننظف.'],
+      '🐷': ['الخنزير', 'أوينك أوينك!', 'أوينك أوينك! هيا نلمع أسنان الخنزير الصغير.'],
+      '🐰': ['الأرنب', 'قضم قضم!', 'هيا نكشف عن أسنان الأرنب الأمامية. قضم، قضم!'],
+      '🐭': ['الفأر', 'زيق زيق!', 'زيق زيق! أسنان الفأر صغيرة جدا جدا.'],
+      '🐻': ['الدب', 'مممم!', 'الدببة تحب العسل! نقول مممم، ثم ننظف العسل عن أسناننا.'],
+      '🐺': ['الذئب', 'عووووو!', 'نعوي للقمر. عووووو! ثم ننظف أسنان الذئب.'],
+      '🦛': ['فرس النهر', 'آآآه!', 'هيا نفتح أكبر فم فرس نهر في العالم!'],
+      '🦒': ['الزرافة', 'رقبة طويلة!', 'نتمدد عاليا عاليا مثل الزرافة، وننظف الأسنان العلوية.'],
+      '🦍': ['الغوريلا', 'أوه أوه!', 'نطبل على صدورنا مثل غوريلا قوية. أسنان قوية!'],
+      '🐧': ['البطريق', 'تاتا تاتا!', 'نتمايل إلى المغسلة مثل البطريق. تاتا، تاتا!'],
+      '🦉': ['البومة', 'هوو هوو!', 'نفتح عيوننا واسعة مثل البومة ونحن ننظف. هوو هوو!'],
+      '🐍': ['الأفعى', 'سسسس!', 'نقول سسسس مثل الأفعى ونحن ننظف. سسسس!'],
+      '🦆': ['البطة', 'واك واك!', 'واك واك! نمشي إلى المغسلة مثل البطة.'],
+      '🐓': ['الديك', 'كوكو كوكو!', 'كوكو كوكو! نرفرف بأجنحتنا مثل الديك، وهيا إلى التنظيف.'],
+      '🐑': ['الخروف', 'ماااء!', 'ماااء! للخروف الناعم أسنان نظيفة.'],
+      '🦊': ['الثعلب', 'هس!', 'نتسلل إلى المغسلة بهدوء مثل الثعلب. هس!'],
+      '🐼': ['الباندا', 'يم يم!', 'نأكل الخيزران، يم يم، ثم ننظف أسنان الباندا.'],
+      '🦓': ['الحمار الوحشي', 'طق طق طق!', 'نركض إلى المغسلة مثل الحمار الوحشي. طق، طق، طق!'],
+      '🦫': ['القندس', 'قرط قرط!', 'هيا نكشف عن أسنان القندس الكبيرة. قرط، قرط!'],
+      '🐳': ['الحوت', 'طرطش!', 'نفتح أفواهنا واسعة مثل حوت ضخم. طرطش، طرطش!'],
+      '🐨': ['الكوالا', 'آآآه!', 'نتثاءب مثل كوالا نعسان. آآآه!'],
+      '🐙': ['الأخطبوط', 'ثماني أذرع!', 'نلوح بأذرعنا مثل الأخطبوط ونحن ننظف.'],
+      '🐝': ['النحلة', 'زززز!', 'نطن مثل النحلة ونحن ننظف. زززز!'],
+      '🦜': ['الببغاء', 'ننظف ننظف!', 'نقول ننظف، ننظف، ننظف، مثل الببغاء!'],
+      '🐢': ['السلحفاة', 'على مهل!', 'على مهل وبلطف، مثل السلحفاة. ننظف، ننظف.'],
+      '🦘': ['الكنغر', 'هوب هوب!', 'هوب، هوب، هوب! نقفز إلى المغسلة مثل الكنغر!'],
+      '🐫': ['الجمل', 'همف!', 'نبتسم ابتسامة جمل كبيرة ونكشف عن أسنان الجمل.'],
+    },
+  },
+};
+
+// Four stages: [up|lo]-[o]pen / [s]hut (their lines are in WORDS). Each has its own time in the settings, opt.secs; the
+// "next" button skips ahead at any time. Inside a stage only the picture moves along the row, in three equal parts: one
+// side, the front, the other side. Nothing is said about it, so it doesn't feel like more stages. LAST seconds before the
+// end of the last stage comes a short count-in, early enough for the praise not to cut it off.
+const LAST = 6;
+const STAGES = ['up-o', 'lo-o', 'up-s', 'lo-s'];
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 // on = brushing, since `began`; while paused, pe holds the ms already brushed in the current stage.
 // told = the count-in was already said; busy = until when a line must not be cut off; ends = the phone's voice has
 // reported the end of a line. id, saved: the brushing kept on the device (see keep). fin = the timer that carries the
 // finish on, 0 when there is none. held = the focus was on one of the brushing's buttons.
-// Trouble with the voice (see notice): noHe = the phone lists voices and none is Hebrew; fault = why the last line
+// The voice (see findVoice): found = the phone has one in our language; tag = the language asked for.
+// Trouble with it (see notice): noVoice = the phone lists voices and none is in our language; fault = why the last line
 // wasn't read; wait = the timer for a line that doesn't start; slow = a line did start after that timer; asked = told.
 let day = 0, cur = null, timer = 0, on = false, began = 0, paused = false, pe = 0, st = 0, s0 = 0, told = false, lock = null, voice = null, utt = null, busy = 0, ends = false, openT = 0, id = '', saved = false, fin = 0, flight = null, held = false;
-let noHe = false, fault = '', wait = 0, slow = false, asked = false;
+let found = false, tag = '', noVoice = false, fault = '', wait = 0, slow = false, asked = false;
+
+// Settings, kept on the device: lang = the language of the menus, say = of the voice ('' = the same one), secs = the
+// seconds of each stage, SECS at first. The first language is Hebrew also on a phone in another language.
+const SECS = [30, 30, 30, 30], MIN = 10, MAX = 60, BY = 5;
+const opt = { lang: 'he', say: '', secs: SECS };
+try {
+  const s = JSON.parse(localStorage.getItem('brushSet')) || {}, known = l => Object.keys(WORDS).includes(l);
+  if (known(s.lang)) opt.lang = s.lang;
+  if (known(s.say)) opt.say = s.say;
+  if (Array.isArray(s.secs) && s.secs.length === SECS.length && s.secs.every(n => Number.isInteger(n) && n >= MIN && n <= MAX)) opt.secs = s.secs;
+} catch (e) {}
+const spoken = () => opt.say || opt.lang;
+let T, V, sayName; // the words of the menus and of the voice, and the name of the voice's language in the menus (see words)
+const sum = a => a.reduce((x, y) => x + y, 0);
+const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+// Animal a in the words of w: n(ame), s(ound), t(o do).
+const inWords = (w, a) => { const x = w.animals && w.animals[a.e]; return x ? { n: x[0], s: x[1], t: x[2] } : a; };
+// Text whose letters get smaller when it is long (the sizes are in the style, by --n).
+const fit = (el, text) => { el.textContent = text; el.style.setProperty('--n', text.length); };
 
 // Brushing-time face: the animal drawn facing you (0..200 = the sticker's inner circle), with a mouth that
 // opens, teeth that light up for the current zone, and an arrow pointing at them. Built from the look tokens.
@@ -364,30 +716,38 @@ const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15,
 const perm = c => { const r = rng(c * 9973 + 17), o = A.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 const pick = n => { const N = A.length, c = Math.floor(n / N), o = perm(c); if (o[0] === perm(c - 1)[N - 1]) [o[0], o[1]] = [o[1], o[0]]; return A[o[n % N]]; };
 
-const intro = a => `בוא נצחצח שיניים כמו ${a.n}! ${a.t}`;
-// Prefer a Hebrew voice stored on the phone, so it also talks offline.
+const intro = a => { const { n, t } = inWords(V, a); return V.intro(n, t); };
+// Prefer voices stored on the phone, so it also talks offline. In Hebrew the first one is used. In the other languages the
+// phone picks (its list may start with joke voices, as in English on an iPhone), and is only told which country's: one
+// that it has, by the phone's own languages if possible.
+const inOurs = v => new RegExp(`^(${spoken() === 'he' ? 'he|iw' : spoken()})([-_]|$)`, 'i').test(v.lang);
 const findVoice = () => {
   try {
-    const all = speechSynthesis.getVoices(), he = all.filter(v => /^(he|iw)/i.test(v.lang)), had = voice;
-    voice = he.find(v => v.localService) || he[0] || null;
-    noHe = all.length > 0 && !voice; // an empty list says nothing: it may still be filled
-    if (voice && !had) fault = '';
+    const all = speechSynthesis.getVoices(), had = found, ours = all.filter(inOurs), near = ours.filter(v => v.localService);
+    const list = near.length ? near : ours, tags = list.map(v => v.lang.replace('_', '-'));
+    found = ours.length > 0;
+    voice = spoken() === 'he' && list[0] || null;
+    tag = voice ? V.tag : [...navigator.languages, V.tag].find(t => tags.includes(t)) || tags[0] || V.tag;
+    noVoice = all.length > 0 && !found; // an empty list says nothing: it may still be filled
+    if (found && !had) fault = '';
   } catch (e) {}
   notice();
   if ($('vc').open) vcInfo();
 };
 // When the voice is missing or fails, the screen looks as if all is well. So the animal's screen gets one quiet button
 // that opens the voice check with the answer in it: until it is pressed, once per opening of the app, and not while
-// brushing or in the finish. It goes away by itself: after a line that failed, when one does start; with no Hebrew voice
+// brushing or in the finish. It goes away by itself: after a line that failed, when one does start; with no voice in our language
 // (the phone may read a line all the same, in another voice or in silence), only when one turns up.
-const lost = () => noHe || /^(language|voice)-unavailable$/.test(fault);
+const lost = () => noVoice || /^(language|voice)-unavailable$/.test(fault);
 function notice() {
-  $('mute').hidden = asked || !cur || on || fin || !(noHe || fault);
-  $('mute').textContent = lost() ? 'לא נמצא קול בעברית. מה עושים?' : 'נראה שהקול לא עובד. מה עושים?';
+  $('mute').hidden = asked || !cur || on || fin || !(noVoice || fault);
+  $('mute').textContent = lost() ? T.noVoice(sayName) : T.badVoice;
+  $('noSay').hidden = !lost(); // the same in the settings, under the choice of the voice's language
+  $('noSay').textContent = T.noVoice(sayName);
 }
 function trouble(why) { clearTimeout(wait); fault = why; notice(); }
 function heard() { clearTimeout(wait); if (fault === 'no start') slow = true; fault = ''; notice(); }
-try { findVoice(); speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+try { speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
 // Unvocalised פה can be read "po" (here) instead of "pe" (mouth). Every פה and הפה in the app means mouth, so the
 // voice gets the word with niqqud (pe, dagesh, segol). Whole words only, so ג'ירפה is left alone.
 const PE = /(^|[^\u0590-\u05FF])(ה?)פה(?![\u0590-\u05FF])/g;
@@ -407,8 +767,8 @@ function speak(s, whole) {
     const ss = speechSynthesis;
     if (ss.speaking || ss.pending) ss.cancel();
     ss.resume();
-    if (!voice) findVoice();
-    const u = utt = new SpeechSynthesisUtterance(sayable(s)); u.lang = 'he-IL'; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
+    if (!found) findVoice();
+    const u = utt = new SpeechSynthesisUtterance(sayable(s)); u.lang = tag || V.tag; if (voice) u.voice = voice; u.rate = .9; u.pitch = 1.2;
     u.onstart = () => { if (utt === u) { claim(); heard(); } };
     u.onend = () => { ends = true; if (utt === u) { busy = 0; heard(); } };
     // Every line that makes way for the next one ends in "interrupted" or "canceled".
@@ -448,23 +808,24 @@ function week() {
   const s = stars(), out = [];
   for (let i = 6; i >= 0; i--) {
     const n = day - i, a = i ? animalOf(n) : cur;
-    const wd = new Date(n * 864e5).toLocaleDateString('he-IL', { weekday: 'narrow', timeZone: 'UTC' });
-    out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : 'היום'}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
+    const wd = new Date(n * 864e5).toLocaleDateString(T.dates || T.tag, { weekday: 'narrow', timeZone: 'UTC' });
+    out.push(`<li class="${i ? '' : 'today'}"><b>${i ? wd : T.today}</b><span>${a ? a.e : '?'}</span><i>${'★'.repeat(Math.min(s[n] || 0, 3))}</i></li>`);
   }
   $('week').innerHTML = out.join('');
 }
 
 function dress(a) {
+  const { n, t } = inWords(T, a);
   cur = a;
   root.style.setProperty('--c', a.c);
   $('sticker').classList.remove('wait');
-  $('sticker').setAttribute('aria-label', `${a.n}. לוחצים כדי לשמוע.`);
+  $('sticker').setAttribute('aria-label', T.hear(n));
   $('face').classList.remove('q');
   $('face').textContent = a.e;
   $('mug').innerHTML = mugSVG(a);
-  $('lead').textContent = 'בוא נצחצח כמו';
-  $('name').textContent = a.n + '!';
-  $('act').textContent = a.t;
+  fit($('lead'), T.like);
+  fit($('name'), n + T.bang);
+  $('act').textContent = t;
   $('info').hidden = $('btns').hidden = $('other').hidden = false;
   $('hint').textContent = '';
   week();
@@ -478,19 +839,41 @@ function show(a) {
 }
 
 function init() {
-  const now = new Date();
-  day = dayNum(now); cur = null;
+  day = dayNum(new Date()); cur = null;
   root.style.setProperty('--c', '#ffc83d');
   $('sticker').classList.add('wait');
-  $('sticker').setAttribute('aria-label', 'לוחצים כדי לגלות את החיה של היום');
   $('face').classList.add('q');
   $('face').textContent = '?';
-  $('lead').textContent = 'מי אנחנו היום?';
   $('info').hidden = $('btns').hidden = $('other').hidden = true;
-  $('hint').textContent = 'לוחצים על העיגול!';
-  asked = false; notice();
-  $('date').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
-  week();
+  asked = false;
+  words();
+}
+
+// Everything written on the screen, in the language of the menus: at the start, on a new day and when the settings change.
+function words() {
+  T = WORDS[opt.lang]; V = WORDS[spoken()];
+  try { sayName = new Intl.DisplayNames([opt.lang], { type: 'language' }).of(spoken()); } catch (e) { sayName = V.own; }
+  root.lang = opt.lang; root.dir = T.dir;
+  if (opt.lang === 'ar' && !$('arFont')) { // the app's font has no Arabic letters
+    const l = document.createElement('link');
+    l.id = 'arFont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700&display=swap';
+    document.head.appendChild(l);
+  }
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[el.dataset.t]; });
+  $('date').textContent = new Date(day * 864e5).toLocaleDateString(T.dates || T.tag, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  if (cur) dress(cur);
+  else {
+    fit($('lead'), T.who);
+    $('hint').textContent = T.tap;
+    $('sticker').setAttribute('aria-label', T.guess);
+    week();
+  }
+  const steps = ([h, ...li]) => `<h3>${h}</h3><ol>${li.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  $('howApple').innerHTML = steps(T.apple(sayName)); $('howAndroid').innerHTML = steps(T.android(sayName));
+  $('vcOwn').textContent = T.vcOwn(sayName);
+  $('vcEn').hidden = spoken() === 'en';
+  form();
+  findVoice();
 }
 
 // Buttons take turns in the same place, so the second tap of a double tap (toddlers!) lands on whatever the first one
@@ -517,27 +900,25 @@ function letSleep() { try { lock && lock.release(); } catch (e) {} lock = null; 
 // The picture and the words of stage i; stage(i) also starts its clock and says it.
 function pose(i) {
   st = i;
-  const [z, m] = STAGES[i];
-  $('mug').dataset.z = z;
-  $('hint').textContent = `${i + 1}/${STAGES.length}  ${m}`;
+  $('mug').dataset.z = STAGES[i];
+  $('hint').textContent = `${i + 1}/${STAGES.length}  ${T.stages[i]}`;
   if (!i && document.activeElement === $('back')) $('next').focus();
   $('back').disabled = !i;
-  return m;
 }
 function stage(i) {
-  const m = pose(i);
+  pose(i);
   s0 = Date.now(); movedAt = performance.now(); told = false;
   keep();
-  speak(i ? m : `מצחצחים כמו ${cur.n}! ${m}`, true);
+  speak(i ? V.stages[i] : V.first(inWords(V, cur).n, V.stages[0]), true);
 }
 
 // The count-in, said once. It waits for an instruction that is still being read, and is dropped when it comes too late
 // to be true (by the stage's clock, also after a slow timer).
 function tell() {
-  const late = (Date.now() - s0) / 1000 - COUNT;
+  const late = (Date.now() - s0) / 1000 - (opt.secs[st] - LAST);
   if (told || st < STAGES.length - 1 || late < 0) return;
   if (late > 1.5) told = true;
-  else if (!talking()) { told = true; speak('עוד קצת! שלוש, שתיים, אחת!', true); }
+  else if (!talking()) { told = true; speak(V.count, true); }
 }
 
 // Go to stage i, or finish after the last one. Used by the timer and by the next / back / start-over buttons,
@@ -548,14 +929,13 @@ function to(i) {
 }
 
 function tick() {
-  const e = (paused ? pe : Date.now() - s0) / 1000;
-  if (e >= STEP) return to(st + 1);
-  const p = Math.max(0, Math.floor(e / PART));
+  const e = (paused ? pe : Date.now() - s0) / 1000, len = opt.secs[st];
+  if (e >= len) return to(st + 1);
+  const p = Math.max(0, Math.floor(e / len * 3)), done = sum(opt.secs.slice(0, st)) + e, all = sum(opt.secs);
   $('mug').dataset.p = p;
-  $('mug').querySelector('.arw').style.transform = aim(STAGES[st][0], p, cur);
-  $('prog').style.strokeDashoffset = 100 - (st + e / STEP) / STAGES.length * 100;
-  const left = Math.max(0, Math.ceil((STAGES.length - st) * STEP - e));
-  $('left').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('mug').querySelector('.arw').style.transform = aim(STAGES[st], p, cur);
+  $('prog').style.strokeDashoffset = 100 - done / all * 100;
+  $('left').textContent = clock(Math.max(0, Math.ceil(all - done)));
 }
 
 const beat = () => { tick(); if (on && !paused) tell(); };
@@ -565,7 +945,7 @@ const beat = () => { tick(); if (on && !paused) tell(); };
 function hold(p) {
   if (p) {
     tick(); if (!on) return; // catch up first, in case this stage (or the last one) had just run out
-    pe = Math.min(STEP * 1000 - 1, Date.now() - s0); clearInterval(timer); timer = 0;
+    pe = Math.min(opt.secs[st] * 1000 - 1, Date.now() - s0); clearInterval(timer); timer = 0;
     hush();
   } else { s0 = Date.now() - pe; timer = setInterval(beat, 250); }
   mark(p);
@@ -576,7 +956,7 @@ function mark(p) {
   paused = p; movedAt = performance.now();
   document.body.classList.toggle('paused', p);
 }
-function resume() { hold(false); speak(`ממשיכים! ${STAGES[st][1]}`, true); }
+function resume() { hold(false); speak(V.goOn(V.stages[st]), true); }
 // How long a brushing waits for whoever left the app, whether the phone kept the page or dropped it; and since when.
 const KEEP = 6e5;
 let gone = 0;
@@ -606,7 +986,7 @@ function start() {
 // where the buttons already offer to go on, to skip, to start over and to leave. Anything odd in what was kept is left alone.
 function reopen() {
   const s = kept(), whole = Number.isInteger;
-  if (!s || s.day !== day || !whole(s.st) || !STAGES[s.st] || !whole(s.ms) || s.ms < 0 || s.ms >= STEP * 1000) return;
+  if (!s || s.day !== day || !whole(s.st) || !STAGES[s.st] || !whole(s.ms) || s.ms < 0 || s.ms >= opt.secs[s.st] * 1000) return;
   if (!(Date.now() - s.at >= 0 && Date.now() - s.at < KEEP)) return;
   dress(animalOf(day));
   enter();
@@ -631,7 +1011,7 @@ function stop(done) {
 // The end of a brushing, made for a child who can't read, about five seconds long: the animal still faces them, with
 // its mouth shut in a shining grin, and gets one big star, which then lands in today's cell. The star is saved first.
 function finish() {
-  const m = `כל הכבוד! צחצחת כמו ${cur.n}!`, then = (ms, f) => { fin = setTimeout(f, ms); };
+  const then = (ms, f) => { fin = setTimeout(f, ms); };
   // Before the praise is said: if the voice fails there, `fin` has to be set already (see notice).
   then(900, () => { $('star').hidden = false; then(2900, () => { fly(); then(700, () => { $('star').hidden = true; week(); $('week').querySelector('.today i').classList.add('pop'); then(500, home); }); }); });
   addStar();
@@ -640,10 +1020,10 @@ function finish() {
   clearTimeout(openT);
   $('mug').classList.add('open'); $('mug').dataset.z = 'all-s';
   $('prog').style.strokeDashoffset = 0;
-  $('hint').textContent = m + ' ★';
+  $('hint').textContent = T.praise(inWords(T, cur).n) + ' ★';
   movedAt = performance.now();
   poke();
-  speak(m, true);
+  speak(V.praise(inWords(V, cur).n), true);
 }
 // The star flies to today's cell, or fades when the week is off the screen. With reduced motion it just stays till the end.
 function fly() {
@@ -672,7 +1052,7 @@ function home() {
   notice();
 }
 
-$('sticker').addEventListener('click', () => { if (!cur) show(animalOf(day)); else if (settled()) { const b = on || fin; if (b) poke(); else bump('jump'); if (!b || !talking()) speak(cur.s); } });
+$('sticker').addEventListener('click', () => { if (!cur) show(animalOf(day)); else if (settled()) { const b = on || fin; if (b) poke(); else bump('jump'); if (!b || !talking()) speak(inWords(V, cur).s); } });
 $('say').addEventListener('click', () => settled() && speak(intro(cur)));
 $('go').addEventListener('click', () => settled() && start());
 $('next').addEventListener('click', () => on && settled() && to(st + 1));
@@ -694,76 +1074,109 @@ addEventListener('pagehide', away);
 function letGo() { if (on && !ours()) stop(false); }
 addEventListener('storage', e => { if (e.key === 'brushNow' || e.key === null) letGo(); });
 
+// Settings. Every change shows, is kept and counts at once; there is nothing to save. They open only when nobody is
+// brushing, so the times don't change in the middle.
+$('langs').innerHTML = Object.entries(WORDS).map(([l, w]) => `<label lang="${l}"><input type="radio" name="lang" value="${l}">${w.own}</label>`).join('');
+function form() {
+  $('gear').setAttribute('aria-label', T.settings); $('gear').title = T.settings;
+  $('langs').querySelector(`[value=${opt.lang}]`).checked = true;
+  $('say2').innerHTML = `<option value="">${T.same}</option>` + Object.entries(WORDS).map(([l, w]) => `<option value="${l}" lang="${l}">${w.own}</option>`).join('');
+  $('say2').value = opt.say;
+  // A row for each stage and one for the total, which moves them all together.
+  const b = (i, d, z) => `<button data-i="${i}" data-d="${d}" aria-label="${z}: ${d < 0 ? T.less : T.more}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14${d < 0 ? '' : 'M12 5v14'}" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>`;
+  $('secs').innerHTML = [...T.parts, T.total].map((z, i) => `<li${T.parts[i] ? '' : ' class="sum"'}><span>${T.parts[i] ? i + 1 + '. ' : ''}${z}</span>${b(i, -1, z)}<output></output>${b(i, 1, z)}</li>`).join('');
+  times();
+}
+const moved = (i, d) => opt.secs.map((n, j) => i === j || i === SECS.length ? Math.min(MAX, Math.max(MIN, n + d * BY)) : n);
+function times() {
+  const all = sum(opt.secs), dim = (b, x) => b.setAttribute('aria-disabled', x);
+  $('secs').querySelectorAll('output').forEach((o, i) => { o.textContent = clock(i < SECS.length ? opt.secs[i] : all); });
+  $('secs').querySelectorAll('button').forEach(b => dim(b, sum(moved(+b.dataset.i, +b.dataset.d)) === all));
+  dim($('reset'), String(opt.secs) === String(SECS));
+  $('go').textContent = `${T.go} ${all % 60 ? clock(all) : T.mins[all / 60 - 1]}`;
+}
+function save() { try { localStorage.setItem('brushSet', JSON.stringify(opt)); } catch (e) {} }
+function openBox(d) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+$('gear').addEventListener('click', () => { if (!on && !fin && settled()) openBox($('set')); });
+$('set').addEventListener('change', e => {
+  const was = spoken();
+  if (e.target.name === 'lang') opt.lang = e.target.value; else opt.say = e.target.value;
+  if (spoken() !== was) { hush(); found = false; fault = ''; slow = asked = false; } // what went wrong with one voice says nothing about another
+  words(); save();
+});
+$('secs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { opt.secs = moved(+b.dataset.i, +b.dataset.d); times(); save(); } });
+$('reset').addEventListener('click', () => { opt.secs = SECS; times(); save(); });
+$('setClose').addEventListener('click', () => { try { $('set').close(); } catch (e) { $('set').removeAttribute('open'); } });
+$('noSay').addEventListener('click', () => whyMute());
+
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
-// to tell a muted phone from a missing Hebrew voice or a stuck engine. Unlike speak(), the test does not
+// to tell a muted phone from a missing voice or a stuck engine. Unlike speak(), the test does not
 // resume() first, so a paused engine shows up as paused instead of being fixed quietly.
-const VC_NOHE = 'לא נמצא קול בעברית. ככה מוסיפים אותו:'; // the steps (#vcHow) are shown with it
-const VC_NONE = 'הדפדפן הזה לא יודע להקריא.';
-const VC_FAIL = 'ההקראה של הטלפון נכשלה. מפעילים מחדש את הטלפון ומנסים שוב.';
-const VC_STUCK = 'לוחצים על "איפוס הקול". אם גם זה לא עוזר, סוגרים את האפליקציה לגמרי (מחליקים אותה למעלה ממסך האפליקציות הפתוחות) ופותחים שוב.';
-const VC_BUSY = 'משהו אחר תופס את הרמקול (שיחה, מוזיקה). סוגרים אותו ומנסים שוב.';
-const VC_CUT = 'הבדיקה נקטעה. לוחצים שוב.';
-const VC_ERR = { 'language-unavailable': VC_NOHE, 'voice-unavailable': VC_NOHE, 'not-allowed': 'הטלפון חסם את הקול. לוחצים שוב על הבדיקה.', 'network': 'הקול הזה צריך אינטרנט, ואין חיבור.', 'audio-busy': VC_BUSY, 'audio-hardware': VC_BUSY, 'interrupted': VC_CUT, 'canceled': VC_CUT };
+// What it says is in T.vc; here are the browser's errors and the line for each.
+const VC_ERR = { 'language-unavailable': 'missing', 'voice-unavailable': 'missing', 'not-allowed': 'blocked', 'network': 'offline', 'audio-busy': 'busy', 'audio-hardware': 'busy', 'interrupted': 'cut', 'canceled': 'cut' };
 let vcLast = 'no test yet', vcU = null; // vcU: the test being read (`utt` moves on when a line of the brushing is said meanwhile)
 const yn = b => b ? 'yes' : 'no';
 function vcInfo() {
   const ss = window.speechSynthesis, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const out = [`opened as: ${app ? 'home-screen app' : 'browser tab'}`, `online: ${yn(navigator.onLine)}`];
+  const out = [`language: ${opt.lang}, voice: ${spoken()}`, `opened as: ${app ? 'home-screen app' : 'browser tab'}`, `online: ${yn(navigator.onLine)}`];
   if (!ss) out.push('speech: not supported');
   else {
-    const vs = ss.getVoices(), he = vs.filter(v => /^(he|iw)/i.test(v.lang));
-    out.push(`voices: ${vs.length}, Hebrew: ${he.length ? he.map(v => `${v.name} (${v.lang}${v.localService ? '' : ', online only'})`).join('; ') : 'none found'}`);
-    out.push(`app uses: ${voice ? voice.name : 'phone default for he-IL'}`);
+    const l = spoken(), vs = ss.getVoices(), own = vs.filter(inOurs);
+    out.push(`voices: ${vs.length}, ${l}: ${own.length ? own.slice(0, 8).map(v => `${v.name} (${v.lang}${v.localService ? '' : ', online only'})`).join('; ') + (own.length > 8 ? `; and ${own.length - 8} more` : '') : 'none found'}`);
+    out.push(`app uses: ${voice ? voice.name : `phone default for ${tag}`}`);
     out.push(`engine: speaking=${yn(ss.speaking)} pending=${yn(ss.pending)} paused=${yn(ss.paused)}`);
   }
   out.push(`last test: ${vcLast}`, `device: ${navigator.userAgent}`);
   $('vcInfo').textContent = out.join('\n');
 }
-function vcSay(m) { $('vcOut').textContent = m; $('vcHow').hidden = m !== VC_NOHE; vcInfo(); }
+// Shows lines of T.vc by their names. The steps for adding a voice (#vcHow) come with 'missing'.
+function vcSay(...keys) { $('vcOut').textContent = keys.map(k => k === 'missing' ? T.vc.missing(sayName) : T.vc[k]).join(' '); $('vcHow').hidden = keys[0] !== 'missing'; vcInfo(); }
 // The steps for the phone at hand; both when it can't be told. (An iPad introduces itself as a Mac, with a touch screen.)
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 if (apple) $('howAndroid').hidden = true; else if (/Android/.test(navigator.userAgent)) $('howApple').hidden = true;
-function vcTest(text, lang) {
+// own: the test in the app's own voice, and not the English one next to it.
+function vcTest(text, own) {
   const ss = window.speechSynthesis;
-  if (!ss) return vcSay(VC_NONE);
-  const was = ss.paused;
+  if (!ss) return vcSay('none');
+  const was = ss.paused, lang = own ? tag || V.tag : 'en-US';
   let began = false, over = false, u;
   // Pressing a test again cancels this one: from then on only the new one may write the result.
   const mine = f => e => { if (vcU === u) f(e); };
   try {
     if (ss.speaking || ss.pending) ss.cancel();
     u = vcU = utt = new SpeechSynthesisUtterance(text);
-    u.lang = lang; if (lang === 'he-IL' && voice) u.voice = voice;
-    u.onstart = mine(() => { began = true; vcLast = `${lang}: started`; vcSay('מקריא עכשיו…'); if (lang === 'he-IL') heard(); });
-    // A phone may report that it read the line even without a Hebrew voice, so the list is asked before blaming mute.
-    u.onend = mine(() => { over = true; vcLast = `${lang}: started and finished`; findVoice(); vcSay(lang === 'he-IL' && noHe ? VC_NOHE : 'הטלפון אומר שהוא הקריא את המשפט. לא שמעתם כלום? אז הצליל מושתק: מתג השקט בצד האייפון, עוצמת המדיה, או אוזניות או רמקול בלוטות׳ שמחוברים.'); });
-    u.onerror = mine(e => { over = true; vcLast = `${lang}: error ${e.error}`; vcSay(VC_ERR[e.error] || VC_FAIL); });
-    vcLast = `${lang}: waiting`; vcSay('בודקים…');
+    u.lang = lang; if (own && voice) u.voice = voice;
+    u.onstart = mine(() => { began = true; vcLast = `${lang}: started`; vcSay('reading'); if (own) heard(); });
+    // A phone may report that it read the line even without a voice in the language, so the list is asked before blaming mute.
+    u.onend = mine(() => { over = true; vcLast = `${lang}: started and finished`; findVoice(); vcSay(own && noVoice ? 'missing' : 'read'); });
+    u.onerror = mine(e => { over = true; vcLast = `${lang}: error ${e.error}`; vcSay(VC_ERR[e.error] || 'failed'); });
+    vcLast = `${lang}: waiting`; vcSay('wait');
     ss.speak(u);
-  } catch (e) { vcLast = `${lang}: ${e}`; return vcSay('הטלפון לא הסכים להקריא.'); }
+  } catch (e) { vcLast = `${lang}: ${e}`; return vcSay('refused'); }
   setTimeout(() => {
     if (began || over || vcU !== u) return;
     vcLast = `${lang}: no answer after 4 s${was ? ', engine was paused' : ''}`;
-    vcSay(`${was ? 'הקול מושהה ותקוע.' : 'הטלפון לא התחיל להקריא.'} ${VC_STUCK}`);
+    vcSay(was ? 'stuck' : 'silent', 'reset');
   }, 4000);
 }
-function vcOpen(m) { vcSay(m); try { $('vc').showModal(); } catch (e) { $('vc').setAttribute('open', ''); } }
-$('vcBtn').addEventListener('click', () => { if (on && !paused) hold(true); vcOpen('לוחצים על בדיקה ומקשיבים.'); });
+function vcOpen(...keys) { vcSay(...keys); openBox($('vc')); }
+$('vcBtn').addEventListener('click', () => { if (on && !paused) hold(true); vcOpen('press'); });
 let led = false; // the voice check was opened with the focus on this button
-$('mute').addEventListener('click', () => {
-  asked = true; led = document.activeElement === $('mute');
-  vcOpen(!window.speechSynthesis ? VC_NONE : lost() ? VC_NOHE : fault === 'no start' ? `הטלפון לא התחיל להקריא. ${VC_STUCK}` : VC_ERR[fault] || VC_FAIL);
-});
+function whyMute() {
+  if (!window.speechSynthesis) vcOpen('none'); else if (lost()) vcOpen('missing');
+  else if (fault === 'no start') vcOpen('silent', 'reset'); else vcOpen(VC_ERR[fault] || 'failed');
+}
+$('mute').addEventListener('click', () => { asked = true; led = document.activeElement === $('mute'); whyMute(); });
 // The button that led here has done its part and goes; the start button takes the focus over.
 function vcClosed() { notice(); if (led) $('go').focus(); led = false; }
 $('vc').addEventListener('close', vcClosed);
-$('vcHe').addEventListener('click', () => vcTest('שלום! הקול עובד.', 'he-IL'));
-$('vcEn').addEventListener('click', () => vcTest('Hello! The sound works.', 'en-US'));
-$('vcFix').addEventListener('click', () => { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {} findVoice(); vcTest('איפסנו את הקול. שומעים אותי?', 'he-IL'); });
+$('vcOwn').addEventListener('click', () => vcTest(V.vcHello, true));
+$('vcEn').addEventListener('click', () => vcTest(WORDS.en.vcHello, false));
+$('vcFix').addEventListener('click', () => { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {} findVoice(); vcTest(V.vcAgain, true); });
 $('vcCopy').addEventListener('click', () => {
   vcInfo();
-  const sel = () => { getSelection().selectAllChildren($('vcInfo')); $('vcOut').textContent = 'מסמנים את הפרטים ומעתיקים.'; };
-  try { navigator.clipboard.writeText($('vcInfo').textContent).then(() => { $('vcOut').textContent = 'הפרטים הועתקו. אפשר להדביק אותם בהודעה.'; }, sel); } catch (e) { sel(); }
+  const sel = () => { getSelection().selectAllChildren($('vcInfo')); $('vcOut').textContent = T.vc.mark; };
+  try { navigator.clipboard.writeText($('vcInfo').textContent).then(() => { $('vcOut').textContent = T.vc.copied; }, sel); } catch (e) { sel(); }
 });
 $('vcClose').addEventListener('click', () => { try { $('vc').close(); } catch (e) { $('vc').removeAttribute('open'); vcClosed(); } });
 init();
