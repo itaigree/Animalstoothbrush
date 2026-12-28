@@ -149,6 +149,8 @@ dialog p{margin:8px 0}
 #vc pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:12px;padding:10px;margin:8px 0;text-align:left;user-select:text;-webkit-user-select:text}
 .vcb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
 .vcb button{flex:1 1 120px;min-height:46px;border-radius:999px;border:3px solid var(--ink);background:var(--soft);color:var(--ink);font:600 16px var(--font);cursor:pointer;padding:0 12px}
+#coffee{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;min-height:44px;margin:4px auto 0;padding:0 14px;color:var(--ink);font-weight:600;text-decoration:none}
+#coffee [data-t]{text-decoration:underline;text-underline-offset:4px}
 .vcb .pri{background:var(--ink);color:var(--bg)}
 /* Settings: a gear in the corner, out of the way while brushing, and a dialog */
 #gear{position:absolute;top:max(2px,env(safe-area-inset-top,0px));inset-inline-end:max(8px,env(safe-area-inset-right,0px),env(safe-area-inset-left,0px));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;opacity:.7;display:grid;place-items:center}
@@ -226,6 +228,7 @@ dialog p{margin:8px 0}
   <button id="noSay" data-t="noVoice" hidden></button>
   <fieldset><legend data-t="times"></legend><ol id="secs"></ol></fieldset>
   <div class="vcb"><button id="reset" data-t="reset"></button><button id="setClose" class="pri" data-t="close"></button></div>
+  <a id="coffee" target="_blank" rel="noopener noreferrer" hidden><span aria-hidden="true">☕</span><span data-t="coffee"></span></a>
 </dialog>
 <script>
 {
@@ -292,7 +295,7 @@ const WORDS = {
     stages: ['פה פתוח, השיניים למעלה!', 'פה פתוח, השיניים למטה!', 'עכשיו סוגרים את הפה, חיוך גדול! השיניים למעלה.', 'פה סגור, השיניים למטה!'],
     count: 'עוד קצת! שלוש, שתיים, אחת!', goOn: m => `ממשיכים! ${m}`, praise: n => `כל הכבוד! צחצחת כמו ${n}!`,
     settings: 'הגדרות', lang: 'שפה', times: 'זמני הצחצוח', total: 'סה״כ',
-    parts: ['פה פתוח, למעלה', 'פה פתוח, למטה', 'פה סגור, למעלה', 'פה סגור, למטה'], less: 'פחות זמן', more: 'יותר זמן', reset: 'חזרה ל-2 דקות', close: 'סגירה',
+    parts: ['פה פתוח, למעלה', 'פה פתוח, למטה', 'פה סגור, למעלה', 'פה סגור, למטה'], less: 'פחות זמן', more: 'יותר זמן', reset: 'חזרה ל-2 דקות', close: 'סגירה', coffee: 'קנה לי קפה!',
     noVoice: 'לא נמצא קול בעברית. מה עושים?', badVoice: 'נראה שהקול לא עובד. מה עושים?',
     vcTitle: 'בדיקת קול', vcOwn: 'בדיקה בעברית', vcFix: 'איפוס הקול', vcCopy: 'העתקת הפרטים', vcHello: 'שלום! הקול עובד.', vcAgain: 'איפסנו את הקול. שומעים אותי?',
     vc: {
@@ -321,7 +324,7 @@ const WORDS = {
     stages: ['Mouth open, top teeth!', 'Mouth open, bottom teeth!', 'Now teeth together, big smile! Top teeth.', 'Teeth together, bottom teeth!'],
     count: 'Almost done! Three, two, one!', goOn: m => `Here we go again! ${m}`, praise: n => `Well done! You brushed like ${n}!`,
     settings: 'Settings', lang: 'Language', times: 'Brushing times', total: 'Total',
-    parts: ['Mouth open, top', 'Mouth open, bottom', 'Teeth together, top', 'Teeth together, bottom'], less: 'less time', more: 'more time', reset: 'Back to 2 min', close: 'Close',
+    parts: ['Mouth open, top', 'Mouth open, bottom', 'Teeth together, top', 'Teeth together, bottom'], less: 'less time', more: 'more time', reset: 'Back to 2 min', close: 'Close', coffee: 'Buy me a coffee!',
     noVoice: 'No English voice found. What to do?', badVoice: 'The voice seems to be off. What to do?',
     vcTitle: 'Voice check', vcOwn: 'English test', vcFix: 'Reset the voice', vcCopy: 'Copy the details', vcHello: 'Hello! The sound works.', vcAgain: 'The voice was reset. Can you hear me?',
     vc: {
@@ -390,7 +393,7 @@ const WORDS = {
     stages: ['Bouche ouverte, les dents du haut\u00a0!', 'Bouche ouverte, les dents du bas\u00a0!', 'Serre les dents, grand sourire\u00a0! En haut.', 'Dents serrées, les dents du bas\u00a0!'],
     count: 'Encore un peu\u00a0! Trois, deux, un\u00a0!', goOn: m => `On continue\u00a0! ${m}`, praise: n => `Bravo\u00a0! Tu t'es brossé les dents comme ${n}\u00a0!`,
     settings: 'Réglages', lang: 'Langue', times: 'Durées du brossage', total: 'Total',
-    parts: ['Bouche ouverte, en\u00a0haut', 'Bouche ouverte, en\u00a0bas', 'Dents serrées, en\u00a0haut', 'Dents serrées, en\u00a0bas'], less: 'moins de temps', more: 'plus de temps', reset: 'Revenir à 2 min', close: 'Fermer',
+    parts: ['Bouche ouverte, en\u00a0haut', 'Bouche ouverte, en\u00a0bas', 'Dents serrées, en\u00a0haut', 'Dents serrées, en\u00a0bas'], less: 'moins de temps', more: 'plus de temps', reset: 'Revenir à 2 min', close: 'Fermer', coffee: 'Offre-moi un café\u00a0!',
     noVoice: 'Aucune voix en français. Que faire\u00a0?', badVoice: 'La voix ne semble pas marcher. Que faire\u00a0?',
     vcTitle: 'Test de la voix', vcOwn: 'Test en français', vcFix: 'Réinitialiser la voix', vcCopy: 'Copier les détails', vcHello: 'Bonjour\u00a0! La voix marche.', vcAgain: "La voix est réinitialisée. Tu m'entends\u00a0?",
     vc: {
@@ -459,7 +462,7 @@ const WORDS = {
     stages: ['¡Boca abierta, los dientes de arriba!', '¡Boca abierta, los dientes de abajo!', 'Ahora dientes juntos, ¡gran sonrisa! Los de arriba.', '¡Dientes juntos, los de abajo!'],
     count: '¡Un poquito más! ¡Tres, dos, uno!', goOn: m => `¡Seguimos! ${m}`, praise: n => `¡Muy bien! ¡Te cepillaste como ${n}!`,
     settings: 'Ajustes', lang: 'Idioma', times: 'Tiempos del cepillado', total: 'Total',
-    parts: ['Boca abierta, arriba', 'Boca abierta, abajo', 'Dientes juntos, arriba', 'Dientes juntos, abajo'], less: 'menos tiempo', more: 'más tiempo', reset: 'Volver a 2 min', close: 'Cerrar',
+    parts: ['Boca abierta, arriba', 'Boca abierta, abajo', 'Dientes juntos, arriba', 'Dientes juntos, abajo'], less: 'menos tiempo', more: 'más tiempo', reset: 'Volver a 2 min', close: 'Cerrar', coffee: '¡Invítame a un café!',
     noVoice: 'No hay voz en español. ¿Qué hacer?', badVoice: 'Parece que la voz no funciona. ¿Qué hacer?',
     vcTitle: 'Prueba de voz', vcOwn: 'Prueba en español', vcFix: 'Reiniciar la voz', vcCopy: 'Copiar los detalles', vcHello: '¡Hola! La voz funciona.', vcAgain: 'Hemos reiniciado la voz. ¿Me oyes?',
     vc: {
@@ -528,7 +531,7 @@ const WORDS = {
     stages: ['الفم مفتوح، الأسنان العلوية!', 'الفم مفتوح، الأسنان السفلية!', 'والآن نغلق الفم، ابتسامة كبيرة! الأسنان العلوية.', 'الفم مغلق، الأسنان السفلية!'],
     count: 'بقي القليل! ثلاثة، اثنان، واحد!', goOn: m => `نواصل! ${m}`, praise: n => `رائع! نظفنا أسناننا مثل ${n}!`,
     settings: 'الإعدادات', lang: 'اللغة', times: 'أوقات التنظيف', total: 'المجموع',
-    parts: ['الفم مفتوح، فوق', 'الفم مفتوح، تحت', 'الفم مغلق، فوق', 'الفم مغلق، تحت'], less: 'وقت أقل', more: 'وقت أكثر', reset: 'العودة إلى دقيقتين', close: 'إغلاق',
+    parts: ['الفم مفتوح، فوق', 'الفم مفتوح، تحت', 'الفم مغلق، فوق', 'الفم مغلق، تحت'], less: 'وقت أقل', more: 'وقت أكثر', reset: 'العودة إلى دقيقتين', close: 'إغلاق', coffee: 'اشترِ لي قهوة!',
     noVoice: 'لا يوجد صوت باللغة العربية. ما العمل؟', badVoice: 'يبدو أن الصوت لا يعمل. ما العمل؟',
     vcTitle: 'فحص الصوت', vcOwn: 'فحص بالعربية', vcFix: 'إعادة ضبط الصوت', vcCopy: 'نسخ التفاصيل', vcHello: 'مرحبا! الصوت يعمل.', vcAgain: 'أعدنا ضبط الصوت. هل تسمعونني؟',
     vc: {
@@ -1102,6 +1105,9 @@ $('secs').addEventListener('click', e => { const b = e.target.closest('button');
 $('reset').addEventListener('click', () => { opt.secs = SECS; times(); save(); });
 $('setClose').addEventListener('click', () => { try { $('set').close(); } catch (e) { $('set').removeAttribute('open'); } });
 $('noSay').addEventListener('click', () => whyMute());
+// "Buy me a coffee!" at the end of the settings, where a parent is: the owner's PayPal link. Empty = no button.
+const COFFEE = '';
+if (COFFEE) { $('coffee').href = COFFEE; $('coffee').hidden = false; }
 
 // Voice check (the link under the week): reads a test line and shows what the phone's speech engine reports,
 // to tell a muted phone from a missing voice or a stuck engine. Unlike speak(), the test does not
