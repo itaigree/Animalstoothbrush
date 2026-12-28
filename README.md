@@ -21,6 +21,7 @@ text-to-speech, which may need the voice downloaded; the app shows how).
 - **The gear** in the corner opens the settings. A change counts at once and is kept on that device only. The gear is hidden while brushing.
   - **Language**: Hebrew, English, French, Spanish or Arabic, for everything written and said. Until one is chosen here the app goes by the phone: the first of the phone's languages that it knows, or English when it knows none of them.
   - **Brushing times**: each stage from 10 to 60 seconds, in steps of 5. The buttons of the total move all four stages together. One button goes back to 2 minutes.
+  - **Buy me a coffee!** opens a payment to the owner in bit (an Israeli app). The link is `COFFEE` in `index.html`; while it's empty the button isn't shown.
   - If the phone has no voice for the language, the settings say so and lead to the voice check. The app's name under its icon is always in Hebrew.
 - The Hebrew voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
