@@ -1,8 +1,8 @@
 # Animal Toothbrush
 
 A one-page web app for getting a toddler to brush: every day it picks an animal, so you can say
-"בוא נצחצח שיניים כמו אריה!" ("let's brush our teeth like a lion!"). It opens in Hebrew, and the settings also have
-English, French, Spanish and Arabic.
+"בוא נצחצח שיניים כמו אריה!" ("let's brush our teeth like a lion!"). It speaks Hebrew, English, French, Spanish and
+Arabic, by the language of the phone.
 
 The spoken lines use the phone's own voice for the language (built in on iPhone; on Android it comes from Google's
 text-to-speech, which may need the voice downloaded; the app shows how).
@@ -19,17 +19,17 @@ text-to-speech, which may need the voice downloaded; the app shows how).
   - Leaving the app (a call, a message, a locked phone) pauses the brushing too, and so does opening the voice check. It stays paused until you go on.
   - A brushing you left waits ten minutes: come back by then and it's there, paused, with the same animal, stage and time. After that it's over, without a star. This also holds when the app was closed or reloaded in the middle, as long as it's opened again on the same day (the brushing is kept on that device only). With the app open in two windows, the brushing goes on in the one opened last.
 - **The gear** in the corner opens the settings. A change counts at once and is kept on that device only. The gear is hidden while brushing.
-  - **Language**: Hebrew, English, French, Spanish or Arabic, for the menus, the animals and the voice. The app starts in Hebrew also on a phone in another language.
-  - **Spoken language**: the same as the app, or another one, so the menus can be in Hebrew and the animal can speak French.
+  - **Language**: Hebrew, English, French, Spanish or Arabic, for everything written and said. Until one is chosen here the app goes by the phone: the first of the phone's languages that it knows, or English when it knows none of them.
   - **Brushing times**: each stage from 10 to 60 seconds, in steps of 5. The buttons of the total move all four stages together. One button goes back to 2 minutes.
-  - If the phone has no voice for the language, the settings say so and lead to the voice check. The app's name under its icon stays in Hebrew.
+  - If the phone has no voice for the language, the settings say so and lead to the voice check. The app's name under its icon is always in Hebrew.
 - The Hebrew voice reads פה (mouth) as "peh", not "poh": the spoken lines get the word with niqqud (פֶּה), while the screen shows it as usual.
 - **This week** shows the last 7 animals and the stars earned each day (saved on that device only).
 - **Not this one?** picks a different animal if today's doesn't land. On that phone it stays the day's animal, in the week strip too.
 - If the phone has no voice for the language, or a line fails or doesn't start within four seconds, a button under the animal says so (**לא נמצא קול בעברית. מה עושים?** or **נראה שהקול לא עובד. מה עושים?**) and opens the voice check with the answer in it. Once it has been pressed it doesn't come back until the app is opened again, and it never shows while brushing or in the finish. After a line that failed it goes away by itself when a line does start; when the voice is missing it stays until one turns up, even if the phone reads the line in another voice. It can't notice a muted phone.
 - **הקול לא עובד? לבדיקה** (under the week strip) opens a voice check: it reads a test line in the app's voice or in English and shows what the phone's speech engine reports, then says what to do (sound muted, voice missing, or speech stuck). For a missing voice it lists the steps for the phone at hand, iPhone or Android. **העתקת הפרטים** copies the details so you can paste them into a message.
 
-The animal is chosen from the date, so it stays the same all day and is the same on every phone (unless it was swapped there).
+The animal is chosen from the date, so it stays the same all day and is the same on every phone (unless it was swapped there,
+and except for the goat in Arabic).
 All 38 animals appear once before any repeats, and the same animal never shows up two days in a row.
 
 ## Use it on your phone
@@ -65,11 +65,12 @@ on a computer isn't counted, and neither is opening the app offline.
 Edit the `A` list near the top of the `<script>` in `index.html`. Each line is
 `[emoji, name, sound, what to do, colour, look]` in Hebrew (the comment above the list explains the look). The other
 languages have a line for each animal in `WORDS`, right below, by its emoji: `[name, sound, what to do]`; an animal without
-one shows up in Hebrew. Adding or removing animals reshuffles the calendar. The sound is also said when the animal is
+one shows up in Hebrew. `instead` in a language puts another animal in the place of one from the list: in Arabic a goat
+comes on the pig's day. Adding or removing animals reshuffles the calendar. The sound is also said when the animal is
 tapped while brushing, so don't use a direction like "up!".
 
 ## Changing the words, or adding a language
 
 Everything the app writes or says is in `WORDS` in `index.html`, one block per language. To add a language, copy a block,
-give it a two-letter code (`de`), and translate it; the settings list it by itself. Lines are kept short: while brushing, the
-instruction should fit in two lines on a phone.
+give it a two-letter code (`de`), and translate it. It then shows up in the settings, and phones in that language open in
+it. Keep the lines short: while brushing, the instruction should fit in two lines on a phone.
